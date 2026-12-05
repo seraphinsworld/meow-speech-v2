@@ -47,7 +47,8 @@ input {
 button {
   cursor: pointer;
 }
-button:disabled {
+/* Approved components own their disabled states. */
+button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) {
   cursor: wait;
   opacity: 0.6;
 }

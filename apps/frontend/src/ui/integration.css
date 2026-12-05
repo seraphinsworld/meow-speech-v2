@@ -59,8 +59,3 @@ body:has(.home-screen, .settings-screen, .te-exercise) {
   font-size: 13px;
   margin: 10px 0 0;
 }
-/* Avoid the legacy global disabled fade stacking with the approved state styles. */
-:is(.home-screen, .te-exercise, .settings-screen) button:disabled {
-  opacity: 1;
-  cursor: default;
-}

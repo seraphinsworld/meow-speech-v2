@@ -33,3 +33,7 @@ The original library remains untouched.
 
 Do not import legacy settings.css: its selectors collide with the approved settings.
 The approved full-screen views own their safe-area insets, not the body.
+
+Disabled styling belongs to each approved component. Never apply a screen-wide
+`button:disabled { opacity: 1 }` override: it cancels the keyboard's 0.25 opacity.
+Legacy disabled-button styling explicitly excludes approved screen descendants.
