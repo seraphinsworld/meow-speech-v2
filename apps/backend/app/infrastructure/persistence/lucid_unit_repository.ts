@@ -7,22 +7,29 @@ import { loadUnitWordBank } from './unit_word_bank.js'
 type UnitProgressRow = {
   unit_id: number
   levels_completed: number
+  completed_rounds: number
 }
 
 export class LucidUnitRepository implements UnitRepository {
   async userUnits(userId: number): Promise<Unit[]> {
     const progressRows = (await db
       .from('user_unit_progress')
-      .select('unit_id', 'levels_completed')
+      .select('unit_id', 'levels_completed', 'completed_rounds')
       .where('user_id', userId)) as UnitProgressRow[]
     const levelsCompletedByUnitId = new Map(
-      progressRows.map((progress) => [progress.unit_id, progress.levels_completed])
+      progressRows.map((progress) => [
+        progress.unit_id,
+        Math.min(
+          15,
+          Math.max(Number(progress.levels_completed), Number(progress.completed_rounds))
+        ),
+      ])
     )
 
     return unitDefinitions.map((definition, index) => {
       const previousDefinition = unitDefinitions[index - 1]
       const previousUnitHasCompletedLevel = previousDefinition
-        ? (levelsCompletedByUnitId.get(previousDefinition.id) ?? 0) >= 1
+        ? (levelsCompletedByUnitId.get(previousDefinition.id) ?? 0) >= 3
         : null
 
       return new Unit(
@@ -36,10 +43,16 @@ export class LucidUnitRepository implements UnitRepository {
   async userVocabulary(userId: number): Promise<UserUnitVocabulary[]> {
     const progressRows = (await db
       .from('user_unit_progress')
-      .select('unit_id', 'levels_completed')
+      .select('unit_id', 'levels_completed', 'completed_rounds')
       .where('user_id', userId)) as UnitProgressRow[]
     const levelsCompletedByUnitId = new Map(
-      progressRows.map((progress) => [Number(progress.unit_id), Number(progress.levels_completed)])
+      progressRows.map((progress) => [
+        Number(progress.unit_id),
+        Math.min(
+          15,
+          Math.max(Number(progress.levels_completed), Number(progress.completed_rounds))
+        ),
+      ])
     )
     const storedWords = (await db
       .from('user_unit_words')
@@ -64,7 +77,7 @@ export class LucidUnitRepository implements UnitRepository {
         const unit = new Unit(
           definition,
           levelsCompletedByUnitId.get(definition.id) ?? 0,
-          previous ? (levelsCompletedByUnitId.get(previous.id) ?? 0) >= 1 : null
+          previous ? (levelsCompletedByUnitId.get(previous.id) ?? 0) >= 3 : null
         )
         if (!unit.isActive) return { id: definition.id, locked: true }
 

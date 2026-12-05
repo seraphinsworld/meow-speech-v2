@@ -40,11 +40,12 @@ export class Unit {
     this.title = definition.title
     this.activePhonemes = [...definition.activePhonemes]
     this.totalLevels = definition.totalLevels
-    this.levelsCompleted = levelsCompleted
+    this.levelsCompleted = Math.min(definition.totalLevels, Math.max(0, levelsCompleted))
     this.previousUnitHasCompletedLevel = previousUnitHasCompletedLevel
     this.isUnlocked = definition.id === 1 || previousUnitHasCompletedLevel === true
-    this.currentLevel =
-      this.isUnlocked && levelsCompleted < definition.totalLevels ? levelsCompleted + 1 : 0
+    this.currentLevel = this.isUnlocked
+      ? Math.min(this.levelsCompleted + 1, definition.totalLevels)
+      : 0
     this.isActive = this.isUnlocked && (levelsCompleted > 0 || this.currentLevel > 0)
   }
 
@@ -84,7 +85,7 @@ export class Unit {
 
     return new Unit(
       this.#definition,
-      Math.max(this.levelsCompleted, level),
+      Math.min(this.totalLevels, this.levelsCompleted + 1),
       this.previousUnitHasCompletedLevel
     )
   }

@@ -11,7 +11,7 @@ const createUnitDefinition = (
   slug,
   title,
   activePhonemes,
-  totalLevels: 7,
+  totalLevels: 15,
   learningCapacity,
   wordBankCsvPath: `content/units/unit-${String(id).padStart(2, '0')}.csv`,
 })

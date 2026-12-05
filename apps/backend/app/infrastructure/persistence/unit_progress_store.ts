@@ -16,7 +16,7 @@ export type StoredUnitProgress = {
   completed_rounds: number
 }
 
-type StoredUnitLevel = { unit_id: number; levels_completed: number }
+type StoredUnitLevel = StoredUnitProgress & { unit_id: number }
 
 function fromStoredWord(row: StoredWordProgress): WordProgress {
   return {
@@ -46,9 +46,14 @@ export async function loadCompletedLevels(
 ): Promise<Map<number, number>> {
   const rows = (await trx
     .from('user_unit_progress')
-    .select('unit_id', 'levels_completed')
+    .select('unit_id', 'levels_completed', 'completed_rounds')
     .where('user_id', userId)) as StoredUnitLevel[]
-  return new Map(rows.map((row) => [Number(row.unit_id), Number(row.levels_completed)]))
+  return new Map(
+    rows.map((row) => [
+      Number(row.unit_id),
+      Math.min(15, Math.max(Number(row.levels_completed), Number(row.completed_rounds))),
+    ])
+  )
 }
 
 export async function ensureUnitProgress(
@@ -126,14 +131,17 @@ export async function saveWordProgress(
 export async function recordLevelCompletion(
   userId: number,
   unitId: number,
-  level: number,
+  _level: number,
   trx: TransactionClientContract
 ): Promise<number> {
   await ensureUnitProgress(userId, unitId, trx)
   const progress = await loadUnitProgress(userId, unitId, trx)
   if (!progress) throw new Error('Could not load learner unit progress.')
 
-  const levelsCompleted = Math.max(Number(progress.levels_completed), level)
+  const levelsCompleted = Math.min(
+    15,
+    Math.max(Number(progress.levels_completed), Number(progress.completed_rounds)) + 1
+  )
   await trx
     .from('user_unit_progress')
     .where('user_id', userId)

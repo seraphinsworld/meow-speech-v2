@@ -6,10 +6,18 @@ is vendored here; no catalogue, fixtures, demo navigation or simulated persisten
 Application adapters live in `ui/screens` and `ui/components/questions/question_view.tsx`.
 The original library remains untouched.
 
-- Home nodes represent units and open the existing per-unit level routes.
-- There is no mastery field in the backend. Material I is used throughout; home
-  rings show floor(completed / total * 5), and completed individual levels show 5.
-  This is presentation only, not a curriculum/progression migration.
+- The map has 15 learning levels (the backend's historical units). Clicking a node
+  opens `/levels/:unitId/session` directly. Old two-level URLs redirect here.
+- Each completed session adds one progression step, capped at 15. Three sessions
+  unlock the next learning level. Five steps per mastery: I 0–5, II 6–10, III 11–15.
+  At 15, new review sessions remain playable; the ring stays III, 5/5.
+- `levels_completed` remains a compatibility field. Reads use the capped maximum
+  of this legacy value and `completed_rounds`, preserving historical replays and
+  older progress without a destructive data migration. `completed_rounds` keeps
+  counting after the visible cap. The existing active-session transaction prevents
+  a second submission from awarding the same session twice.
+- The API's legacy session-step parameter stays internal. It is frozen per run so
+  refreshing progress after a save cannot replace the summary with a new session.
 - MissingPhonemeExercise and PhonemeErrorExercise have additive app-assessment
   props: onAnswer, autoValidate, disabled, onTap. They keep local selection state;
   without onAnswer, their original retry behavior remains. Always key by question ID.

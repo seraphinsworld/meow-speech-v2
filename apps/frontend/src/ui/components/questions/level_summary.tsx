@@ -16,8 +16,6 @@ type Props = {
 
 export function LevelSummary({
   unitId,
-  levelNumber,
-  nextLevelNumber,
   nextUnit,
   questionCount,
   mistakes,
@@ -28,7 +26,7 @@ export function LevelSummary({
   return (
     <main className="questionnaire-screen">
       <section className="questionnaire-card level-summary">
-        <span className="eyebrow">NIVEAU {levelNumber} TERMINÉ</span>
+        <span className="eyebrow">SESSION DU NIVEAU {unitId} TERMINÉE</span>
         <h1>{mistakes.length === 0 ? 'Bravo !' : 'C’est terminé.'}</h1>
         <p className="summary-score">
           {questionCount - mistakes.length} bonnes réponses sur {questionCount}
@@ -48,22 +46,20 @@ export function LevelSummary({
             </button>
           </p>
         )}
-        {completionStatus === 'saved' && (nextLevelNumber || nextUnit) && (
+        {completionStatus === 'saved' && (
           <nav className="summary-next-actions" aria-label="Continuer ton parcours">
-            {nextLevelNumber && (
-              <Link className="primary-button" to={`/units/${unitId}/levels/${nextLevelNumber}`}>
-                Passer au niveau suivant <span aria-hidden="true">→</span>
-              </Link>
-            )}
+            <Link className="primary-button" to={`/levels/${unitId}/session`}>
+              Nouvelle session
+            </Link>
             {nextUnit && (
-              <Link className="secondary-button" to={`/units/${nextUnit.id}`}>
-                Découvrir les prochains sons <span aria-hidden="true">→</span>
+              <Link className="secondary-button" to={`/levels/${nextUnit.id}/session`}>
+                Niveau {nextUnit.id} →
               </Link>
             )}
           </nav>
         )}
-        <Link className="summary-back-link" to={`/units/${unitId}`}>
-          Retour aux niveaux
+        <Link className="summary-back-link" to="/">
+          Retour au parcours
         </Link>
       </section>
     </main>

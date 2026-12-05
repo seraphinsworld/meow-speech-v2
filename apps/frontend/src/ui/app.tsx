@@ -1,7 +1,6 @@
 import { AccountScreen } from './screens/account_screen.tsx'
 import { AuthScreen } from './screens/auth_screen.tsx'
-import { UnitLevelsScreen } from './screens/unit_levels_screen.tsx'
-import { LevelQuestionnaireScreen } from './screens/level_questionnaire_screen.tsx'
+import { LearningSessionScreen, LegacySessionRedirect } from './screens/learning_session_screen.tsx'
 import { SettingsScreen } from './screens/settings_screen.tsx'
 import { VocabularyScreen } from './screens/vocabulary_screen.tsx'
 import { useAuth } from '../application/use_auth'
@@ -41,19 +40,12 @@ function AppContent() {
             />
           }
         />
+        <Route path="/units/:unitId" element={<LegacySessionRedirect />} />
+        <Route path="/units/:unitId/levels/:levelNumber" element={<LegacySessionRedirect />} />
         <Route
-          path="/units/:unitId"
+          path="/levels/:unitId/session"
           element={
-            <UnitLevelsScreen
-              onLogout={() => void auth.logout.mutateAsync().catch(() => undefined)}
-              isLoggingOut={auth.logout.isPending}
-            />
-          }
-        />
-        <Route
-          path="/units/:unitId/levels/:levelNumber"
-          element={
-            <LevelQuestionnaireScreen
+            <LearningSessionScreen
               onLogout={() => void auth.logout.mutateAsync().catch(() => undefined)}
               isLoggingOut={auth.logout.isPending}
             />

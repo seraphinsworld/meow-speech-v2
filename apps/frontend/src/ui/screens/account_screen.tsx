@@ -14,11 +14,13 @@ export function AccountScreen({ user }: Props) {
       .sort((a, b) => b.id - a.id)
       .map((unit) => ({
         level: unit.id,
-        mastery: 1,
-        steps: Math.min(
-          5,
-          Math.max(0, Math.floor((unit.levelsCompleted / Math.max(1, unit.totalLevels)) * 5))
-        ) as LevelMapEntry['steps'],
+        mastery: Math.min(
+          3,
+          Math.floor(Math.max(0, unit.levelsCompleted - 1) / 5) + 1
+        ) as LevelMapEntry['mastery'],
+        steps: (unit.levelsCompleted === 0
+          ? 0
+          : ((Math.min(15, unit.levelsCompleted) - 1) % 5) + 1) as LevelMapEntry['steps'],
         locked: !unit.isActive,
         current: unit.id === current?.id,
       }))
@@ -42,7 +44,7 @@ export function AccountScreen({ user }: Props) {
       levels={levels}
       title="Ton parcours"
       settingsHref="/settings"
-      onSelectLevel={(entry) => navigate(`/units/${entry.level}`)}
+      onSelectLevel={(entry) => navigate(`/levels/${entry.level}/session`)}
     />
   )
 }

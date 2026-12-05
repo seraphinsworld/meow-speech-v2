@@ -36,7 +36,7 @@ export function LevelQuestionnaireScreen({ onLogout, isLoggingOut }: Props) {
 
 type RunProps = Props & { unitId: number; levelNumber: number }
 
-function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: RunProps) {
+export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: RunProps) {
   const navigate = useNavigate()
   const unitsQuery = useUnits()
   const levelQuery = useLevel(unitId, levelNumber)
@@ -82,7 +82,7 @@ function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: 
         <AppHeader
           onLogout={onLogout}
           isLoggingOut={isLoggingOut}
-          backTo={{ to: `/units/${unitId}`, label: 'Retour aux niveaux' }}
+          backTo={{ to: '/', label: 'Retour au parcours' }}
         />
         <section className="levels-section">
           <p className="units-state" role="status">
@@ -99,7 +99,7 @@ function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: 
         <AppHeader
           onLogout={onLogout}
           isLoggingOut={isLoggingOut}
-          backTo={{ to: `/units/${unitId}`, label: 'Retour aux niveaux' }}
+          backTo={{ to: '/', label: 'Retour au parcours' }}
         />
         <section className="levels-section">
           <p className="units-state units-error" role="alert">
@@ -111,16 +111,16 @@ function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: 
   }
 
   if (!unit || !isUnitActive(unit)) return <Navigate to="/" replace />
-  if (!isLevelPlayable(unit, levelNumber)) return <Navigate to={`/units/${unitId}`} replace />
+  if (!isLevelPlayable(unit, levelNumber)) return <Navigate to="/" replace />
 
-  if (!level) return <Navigate to={`/units/${unitId}`} replace />
+  if (!level) return <Navigate to="/" replace />
 
   if (questionIndex >= level.questions.length) {
     return (
       <LevelSummary
         unitId={unitId}
         levelNumber={levelNumber}
-        nextLevelNumber={unit && levelNumber < unit.totalLevels ? levelNumber + 1 : null}
+        nextLevelNumber={null}
         nextUnit={nextUnit ? { id: nextUnit.id, title: nextUnit.title } : null}
         questionCount={level.questions.length}
         mistakes={mistakes}
@@ -131,7 +131,7 @@ function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: 
     )
   }
 
-  if (!question) return <Navigate to={`/units/${unitId}`} replace />
+  if (!question) return <Navigate to="/" replace />
   const currentQuestion = question
 
   function submitAnswer(answer: QuestionAnswer) {
@@ -166,7 +166,7 @@ function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: 
     <main className="app-exercise">
       <QuestionView
         progress={progress / 100}
-        onQuit={() => navigate(`/units/${unitId}`)}
+        onQuit={() => navigate('/')}
         key={question.id}
         question={question}
         keyboardPhonemes={level.keyboardPhonemes}

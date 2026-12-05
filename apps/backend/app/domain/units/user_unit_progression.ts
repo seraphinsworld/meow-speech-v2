@@ -7,7 +7,7 @@ export function createUserUnitProgression(
 ): Unit {
   const previousUnit = unitDefinitions.find((unit) => unit.id === definition.id - 1)
   const previousUnitHasCompletedLevel = previousUnit
-    ? (completedLevels.get(previousUnit.id) ?? 0) >= 1
+    ? (completedLevels.get(previousUnit.id) ?? 0) >= 3
     : null
 
   return new Unit(

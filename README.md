@@ -31,7 +31,21 @@ L’API utilise les access tokens opaques d’AdonisJS et expose :
 
 Les endpoints authentifiés attendent `Authorization: Bearer <token>`. Les mots de passe sont hachés par AdonisJS; le token émis est stocké sous forme hachée en base côté serveur.
 
-Les métadonnées des unités sont partagées et définies côté domaine. La progression `levelsCompleted` est stockée par utilisateur et unité dans `user_unit_progress`; elle vaut `0` au départ. L'entité de domaine `Unit` calcule `isActive` à partir de cette progression : l'unité 1 est active au départ, puis une unité se débloque lorsque la précédente est terminée. `currentLevel` est dérivé de `levelsCompleted`.
+## Parcours et progression
+
+La carte présente **15 niveaux d’apprentissage**, issus des 15 unités de vocabulaire.
+Un clic lance directement une session : il n’y a plus de sous-page de niveaux.
+Chaque session terminée ajoute une étape ; **3 sessions** débloquent le niveau suivant.
+Chaque niveau comprend **3 maîtrises de 5 étapes**, soit 15 étapes au maximum.
+Après ce maximum, les révisions restent disponibles et continuent de mettre à jour
+le vocabulaire, sans augmenter la progression visible.
+
+La route produit est `/levels/:unitId/session`. Les anciennes routes `/units/:unitId`
+et `/units/:unitId/levels/:levelNumber` redirigent vers cette session directe.
+L’API conserve ses noms historiques pour compatibilité. La progression récupère le
+maximum de `levels_completed` et `completed_rounds`, plafonné à 15 : l’historique
+existant est conservé sans migration destructive. Une session déjà validée ne peut
+pas être comptée deux fois.
 
 Le client contient un écran d’inscription/connexion et un écran de session minimal. Le repository HTTP gère les appels; `useAuth` relie les opérations au cache TanStack Query; les composants restent dans `components/`.
 

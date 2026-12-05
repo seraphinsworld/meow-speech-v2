@@ -7,6 +7,8 @@ export function useLevel(unitId: number, levelNumber: number) {
     queryKey: ['level', unitId, levelNumber],
     queryFn: () => repository.getLevel(unitId, levelNumber),
     refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 
   return {
