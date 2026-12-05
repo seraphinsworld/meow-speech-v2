@@ -1,0 +1,126 @@
+// V11 · Clair de lune. Local styles only; no viewport positioning or global reset.
+.pk-keyboard {
+  box-sizing: border-box;
+  position: relative;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 21px 8px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(145deg, #303348, #272c40);
+  border-top: 1px solid #b9a079;
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -12px 40px #10121e20;
+}
+.pk-inner {
+  max-width: 600px;
+  margin: auto;
+}
+.pk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 10px;
+}
+.pk-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.pk-row:nth-child(3),
+.pk-row:nth-child(5) {
+  transform: translateX(-8px);
+}
+.pk-row:nth-child(4),
+.pk-row:nth-child(6) {
+  transform: translateX(8px);
+}
+.pk-key {
+  box-sizing: border-box;
+  flex: 0 0 calc((100% - 30px) / 7);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 0;
+  border: 1px solid #f6f0ff70;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #e9e5ef, #dcd8e4);
+  color: #313346;
+  font:
+    500 27px/1.2 system-ui,
+    sans-serif;
+  box-shadow:
+    0 2px 1px #10142550,
+    inset 0 1px 0 #ffffff60;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    filter 0.12s,
+    transform 0.12s;
+}
+.pk-row:nth-child(4) .pk-key {
+  background: linear-gradient(155deg, #ece4d6, #ded2be);
+}
+.pk-row:nth-child(5) .pk-key {
+  background: linear-gradient(155deg, #dce5f1, #ccd7e8);
+}
+.pk-row:nth-child(6) .pk-key {
+  background: linear-gradient(155deg, #ebdfe6, #ddcdd8);
+}
+.pk-row .pk-key.pk-delete {
+  background: #454b65;
+  color: #f5dfb3;
+  border-color: #8187a3;
+}
+.pk-key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #111e35;
+  filter: brightness(0.94);
+}
+.pk-key:focus-visible {
+  outline: 3px solid #f5d69c;
+  outline-offset: 3px;
+}
+.pk-key:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .pk-key:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+}
+.pk-seal {
+  position: absolute;
+  top: -14px;
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b9a079;
+  border-radius: 50%;
+  background: #2f3348;
+  color: #e3cda4;
+  pointer-events: none;
+}
+.pk-seal svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+// Original V11 viewport breakpoints, dimensions and wrapping.
+@media (max-width: 374px) {
+  .pk-rows { padding: 0 4px; }
+  .pk-row { gap: 4px; }
+  .pk-key { flex-basis: calc((100% - 24px) / 7); }
+  .pk-row:nth-child(n) { transform: none; }
+}
+@media (max-width: 339px) {
+  .pk-row { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-key {
+    transition: none;
+  }
+}

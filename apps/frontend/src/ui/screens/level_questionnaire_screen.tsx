@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useParams, useNavigate } from 'react-router'
 import { useLevel } from '../../application/use_level.ts'
 import { useLevelCompletion } from '../../application/use_level_completion.ts'
 import { useUnits } from '../../application/use_units.ts'
@@ -13,12 +13,6 @@ import { QuestionFeedback } from '../components/questions/question_feedback.tsx'
 import { QuestionView } from '../components/questions/question_view.tsx'
 
 type Props = { onLogout: () => void; isLoggingOut: boolean }
-
-const questionTitles: Record<Question['type'], string> = {
-  write_whole: 'Transcription phonétique',
-  missing_phoneme: 'Phonème manquant',
-  find_mistake: 'Détecte la faute',
-}
 
 export function LevelQuestionnaireScreen({ onLogout, isLoggingOut }: Props) {
   const { unitId: rawUnitId, levelNumber: rawLevelNumber } = useParams()
@@ -43,6 +37,7 @@ export function LevelQuestionnaireScreen({ onLogout, isLoggingOut }: Props) {
 type RunProps = Props & { unitId: number; levelNumber: number }
 
 function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: RunProps) {
+  const navigate = useNavigate()
   const unitsQuery = useUnits()
   const levelQuery = useLevel(unitId, levelNumber)
   const { settings } = useUserSettings()
@@ -168,51 +163,33 @@ function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: 
   const progress = ((questionIndex + (revealedQuestion ? 1 : 0)) / level.questions.length) * 100
 
   return (
-    <main className="questionnaire-screen">
-      <AppHeader
-        onLogout={onLogout}
-        isLoggingOut={isLoggingOut}
-        backTo={{ to: `/units/${unitId}`, label: 'Retour aux niveaux' }}
+    <main className="app-exercise">
+      <QuestionView
+        progress={progress / 100}
+        onQuit={() => navigate(`/units/${unitId}`)}
+        key={question.id}
+        question={question}
+        keyboardPhonemes={level.keyboardPhonemes}
+        disabled={revealedQuestion !== null}
+        autoValidate={settings.autoValidate}
+        pronunciationVolume={settings.pronunciationVolume}
+        onTap={() => {
+          if (settings.soundEffectsEnabled) playKeyboardTap(settings.soundEffectsVolume)
+        }}
+        onAnswer={submitAnswer}
       />
-      <section className="questionnaire-content">
-        <div className="question-progress">
-          <span>
-            Question {questionIndex + 1} / {level.questions.length}
-          </span>
-          <div className="question-progress-track" aria-label="Progression du niveau">
-            <span style={{ width: `${progress}%` }} />
-          </div>
+      {revealedQuestion && (
+        <div className="app-correction">
+          <QuestionFeedback question={revealedQuestion} />
+          <button
+            className="primary-button question-submit"
+            type="button"
+            onClick={continueAfterCorrection}
+          >
+            Continuer
+          </button>
         </div>
-
-        <article className="questionnaire-card">
-          <span className="eyebrow">NIVEAU {levelNumber}</span>
-          <h1>{questionTitles[question.type]}</h1>
-          <QuestionView
-            key={question.id}
-            question={question}
-            keyboardPhonemes={level.keyboardPhonemes}
-            disabled={revealedQuestion !== null}
-            autoValidate={settings.autoValidate}
-            pronunciationVolume={settings.pronunciationVolume}
-            onTap={() => {
-              if (settings.soundEffectsEnabled) playKeyboardTap(settings.soundEffectsVolume)
-            }}
-            onAnswer={submitAnswer}
-          />
-          {revealedQuestion && (
-            <>
-              <QuestionFeedback question={revealedQuestion} />
-              <button
-                className="primary-button question-submit"
-                type="button"
-                onClick={continueAfterCorrection}
-              >
-                Continuer
-              </button>
-            </>
-          )}
-        </article>
-      </section>
+      )}
     </main>
   )
 }

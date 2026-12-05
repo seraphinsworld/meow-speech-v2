@@ -1,0 +1,86 @@
+// Interaction is independent of mastery. Locked always takes precedence.
+.mc-button {
+  &:focus-visible {
+    outline: 3px solid var(--mastery-focus-color, #e3cda4);
+    outline-offset: 12px;
+  }
+  &:active {
+    transform: translateY(3px);
+  }
+  &[aria-current="step"] {
+    outline: 1px solid #e3cda433;
+    outline-offset: 7px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    background: #303448;
+    color: #aaaabc;
+    border: 1px solid #686d8155;
+    box-shadow: 0 3px 0 #191d2d;
+    transform: none;
+    filter: none;
+    .mc-face {
+      background: #2b3042;
+      border-color: #ffffff12;
+      box-shadow: none;
+    }
+    .mc-segment {
+      stroke: #767d94;
+      stroke-opacity: 0.35;
+    }
+    .mc-count {
+      color: #b4b8c6;
+    }
+  }
+}
+@media (hover: hover) {
+  .mc-button:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+  .mc-button:not(:disabled):active {
+    transform: translateY(3px);
+  }
+}
+.mc-reflection {
+  position: absolute;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  left: -14px;
+  top: -14px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: #f6e8cd;
+  stroke-width: 2;
+  z-index: 5;
+  filter: drop-shadow(0 0 3px #e3cda477);
+  opacity: 0.85;
+}
+.mc-charge {
+  stroke: #e3cda4;
+  stroke-width: 1.5;
+  stroke-dasharray: 95 350;
+  animation: mc-charge 14s linear infinite;
+  transform-origin: center;
+}
+@keyframes mc-charge {
+  to {
+    stroke-dashoffset: -420;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-charge {
+    animation: none;
+  }
+  .mc-button {
+    transition: none;
+  }
+}
+
+.mc-button:focus-visible {
+  outline: 3px solid var(--mastery-focus-color, #e3cda4);
+  outline-offset: 12px;
+}
+.mc-button:disabled .mc-segment {
+  filter: none;
+}

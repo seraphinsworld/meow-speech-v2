@@ -1,0 +1,82 @@
+.mc-button[data-tier="1"]:not(:disabled) {
+  background: linear-gradient(145deg, #ffc6aa, #d77e6e);
+  color: #fff7ed;
+  box-shadow:
+    0 5px 0 #914f4b,
+    0 12px 20px rgba(16, 20, 37, 0.3333333333);
+}
+
+.mc-button[data-tier="1"]:not(:disabled) .mc-face {
+  background: linear-gradient(145deg, #ad5348, #7f3637);
+  box-shadow: inset 0 2px 3px rgba(255, 199, 168, 0.4);
+}
+
+.mc-button[data-tier="1"] .mc-segment {
+  stroke: #ffe0c5;
+}
+
+.mc-button[data-tier="2"]:not(:disabled) {
+  background: linear-gradient(145deg, #f2b5b2, #bb737d);
+  box-shadow:
+    0 7px 0 #693541,
+    0 16px 22px rgba(9, 11, 24, 0.4),
+    0 0 15px rgba(174, 69, 98, 0.168627451);
+}
+
+.mc-button[data-tier="2"]:not(:disabled) .mc-face {
+  background: radial-gradient(ellipse at 30% 15%, #8d294b, #451c35 90%);
+  box-shadow: inset 0 2px 3px rgba(244, 168, 186, 0.5333333333);
+}
+
+.mc-button[data-tier="2"] .mc-segment {
+  stroke: #ffd5dc;
+}
+
+/* Ultimate: stronger sculpting, warm reflected light, a wider static aura. */
+.mc-button[data-tier="3"]:not(:disabled) {
+  background: conic-gradient(
+    from 220deg,
+    #d89544,
+    #fff4d2 22%,
+    #ffc473 43%,
+    #fff9e3 60%,
+    #d98d34 82%,
+    #d89544
+  );
+  box-shadow:
+    0 9px 0 #915026,
+    0 15px 3px #23141566,
+    0 23px 30px #060915bb,
+    0 0 0 2px #ffe5ab,
+    0 0 12px #fff0baaa,
+    0 0 27px #ffc16f88,
+    0 0 48px #f29a463d,
+    inset 0 3px 4px #fffddd;
+}
+
+.mc-button[data-tier="3"]:not(:disabled) .mc-face {
+  background: radial-gradient(
+    ellipse at 28% 12%,
+    #cf7c2d 0%,
+    #9a4716 32%,
+    #582311 75%
+  );
+  box-shadow:
+    inset 0 3px 5px #ffe9bbaa,
+    inset 0 -6px 9px #28101888,
+    0 1px 3px #ffdb8d88;
+}
+
+.mc-button[data-tier="3"] .mc-segment {
+  stroke: #fff5d5;
+  filter: drop-shadow(0 0 1px #ffd78b88);
+}
+
+.mc-button[data-tier="3"] .mc-count {
+  color: #fff1d6;
+}
+
+.mc-button[data-tier="1"] .mc-count,
+.mc-button[data-tier="2"] .mc-count {
+  color: #f7e4dc;
+}

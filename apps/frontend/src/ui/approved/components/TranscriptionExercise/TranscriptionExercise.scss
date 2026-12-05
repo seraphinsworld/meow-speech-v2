@@ -1,0 +1,221 @@
+// Full exercise screen. No outer card or demo spacing; content owns the viewport.
+.te-exercise {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 620px;
+  overflow: auto;
+  color: #f5eee3;
+  background:
+    radial-gradient(ellipse at 70% 0%, #46405744, transparent 65%), #202333;
+  font-family: system-ui, sans-serif;
+}
+.te-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: max(8px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+}
+.te-quit {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #e3cda4;
+  cursor: pointer;
+}
+.te-quit svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.te-progress {
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #454154;
+  color: #e3cda4;
+}
+.te-progress::-webkit-progress-bar {
+  background: #454154;
+  border-radius: 20px;
+}
+.te-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #c59d76, #ead1a3);
+  border-radius: 20px;
+}
+.te-progress::-moz-progress-bar {
+  background: #e3cda4;
+  border-radius: 20px;
+}
+.te-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8dvh, 16px);
+  padding: 8px 12px;
+  text-align: center;
+}
+.te-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.te-prompt .te-word {
+  grid-column: 2;
+  text-align: center;
+}
+.te-prompt .te-audio {
+  grid-column: 3;
+  justify-self: start;
+  transform: translateY(3px);
+}
+.te-word {
+  color: #e8d8ef;
+  font-size: clamp(36px, 7dvh, 54px);
+  font-weight: 600;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.te-audio {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #e3cda433;
+  background: #ffffff06;
+  color: #e3cda4;
+  cursor: pointer;
+}
+.te-audio svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.te-instruction {
+  color: #b9b6c4;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+.te-feedback {
+  font-size: 13px;
+  color: #e3cda4;
+  margin: 0;
+}
+.te-feedback.is-incorrect {
+  color: #de9b99;
+}
+.te-feedback:empty {
+  display: none;
+}
+.te-exercise .ts-slots {
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: 100%;
+  gap: clamp(2px, 1.5vw, 10px);
+}
+.te-exercise .ts-slot {
+  flex: 0 1 58px;
+  width: 58px;
+  min-width: 0;
+}
+.te-exercise .ts-slots[data-density="compact"] {
+  gap: clamp(2px, 1vw, 5px);
+}
+.te-input-area {
+  width: 100%;
+  flex-shrink: 0;
+  background: #272c40;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  border-radius: 30px 30px 0 0;
+}
+.te-submit {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: calc(100% - 24px);
+  min-height: 48px;
+  margin: 0 12px;
+  padding: 12px 20px;
+  border: 1px solid #fff4;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #ece4d6, #ded2be);
+  color: #313346;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.te-submit span {
+  position: absolute;
+  right: 20px;
+}
+.te-submit:disabled,
+.te-audio:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.te-submit:focus-visible,
+.te-audio:focus-visible,
+.te-quit:focus-visible {
+  outline: 3px solid #f5d69c;
+  outline-offset: 3px;
+}
+@media (max-width: 400px) {
+  .te-exercise .ts-slots {
+    gap: clamp(2px, 1.5vw, 6px);
+  }
+  .te-exercise .ts-slot {
+    min-height: 48px;
+    font-size: clamp(16px, 5vw, 22px);
+  }
+}
+@media (max-height: 650px) {
+  .te-exercise {
+    min-height: 0;
+  }
+  .te-card {
+    gap: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .te-word {
+    font-size: 30px;
+  }
+  .te-instruction {
+    font-size: 12px;
+  }
+  .te-exercise .ts-slot {
+    min-height: 42px;
+  }
+  .te-submit {
+    min-height: 42px;
+    padding: 8px 16px;
+  }
+}

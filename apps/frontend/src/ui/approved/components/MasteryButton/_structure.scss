@@ -1,0 +1,77 @@
+// Shared geometry. State colours live exclusively in _mastery-states.scss.
+.mc-button {
+  box-sizing: border-box;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  left: 0;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 124px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  isolation: isolate;
+  overflow: visible;
+  color: #f5eee3;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s,
+    transform 0.15s;
+}
+.mc-face {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.mc-number {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.7px;
+}
+.mc-count {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 1.2px;
+  color: #f7e4dc;
+}
+.mc-ring {
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  pointer-events: none;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.mc-segment {
+  stroke-opacity: 0.18;
+  &.is-complete {
+    stroke-opacity: 1;
+  }
+}
+.mc-lock {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+@media (max-width: 350px) {
+  .mc-button {
+    width: 112px;
+    height: 112px;
+  }
+}

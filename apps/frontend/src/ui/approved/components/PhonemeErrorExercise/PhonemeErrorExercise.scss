@@ -1,0 +1,41 @@
+.te-exercise .pe-phonemes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: clamp(2px, 1.2vw, 8px);
+  width: min(100%, 560px);
+}
+.te-exercise .pe-phoneme {
+  box-sizing: border-box;
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 68px;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(52px, 12vw, 68px);
+  padding: 4px;
+  border: 1px solid #ffffff20;
+  border-radius: 18px;
+  background: #ffffff05;
+  color: #d9e3da;
+  font: 600 clamp(19px, 4vw, 27px)/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.te-exercise .pe-phoneme[data-selected="true"] { border-color: #e3cda4; }
+.te-exercise .pe-phoneme[data-result="correct"] { background: #9dc9a533; color: #bce2be; }
+.te-exercise .pe-phoneme[data-result="incorrect"] { background: #de9b9933; color: #f0b2ae; }
+.te-exercise .pe-none {
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  background: #ffffff08;
+  color: #f5eee3;
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+.te-exercise .pe-phoneme:focus-visible,
+.te-exercise .pe-none:focus-visible { outline: 3px solid #f5d69c; outline-offset: 3px; }
+.te-exercise .pe-phoneme:disabled,
+.te-exercise .pe-none:disabled { cursor: default; }

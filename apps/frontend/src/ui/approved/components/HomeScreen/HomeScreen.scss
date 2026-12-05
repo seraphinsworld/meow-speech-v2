@@ -1,0 +1,81 @@
+.home-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 580px;
+  overflow: hidden;
+  color: #f5eee3;
+  background:
+    radial-gradient(ellipse at 85% 20%, #5b527e26, transparent 65%),
+    radial-gradient(ellipse at 15% 80%, #354e7329, transparent 60%),
+    #202333;
+  font-family: system-ui, sans-serif;
+}
+.home-screen, .home-screen * { box-sizing: border-box; }
+.home-header {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: max(19px, env(safe-area-inset-top)) 23px 19px;
+  background: transparent;
+}
+.home-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.home-topline h1 {
+  margin: 0;
+  color: #e8d8ef;
+  font-size: 28px;
+  font-weight: 620;
+  letter-spacing: -1px;
+  line-height: 1.12;
+}
+.home-settings {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #e3cda444;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e3cda41b, #ffffff08);
+  box-shadow: inset 0 1px #ffffff10, 0 5px 16px #0f112022;
+  color: #e3cda4;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.home-settings:hover {
+  border-color: #e3cda488;
+  background: linear-gradient(145deg, #e3cda42c, #ffffff0b);
+}
+.home-settings svg {
+  width: 23.5px;
+  height: 23.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.home-screen a:focus-visible { outline: 3px solid #f5d69c; outline-offset: 4px; }
+// Decorative field is anchored to the level stage, not the viewport.
+.home-screen .lm-stage {
+  background-image:
+    radial-gradient(circle at 12% 21%, #d7d2e779 0 .7px, transparent 1.5px),
+    radial-gradient(circle at 84% 29%, #cbd4e666 0 .9px, transparent 1.8px),
+    radial-gradient(circle at 21% 47%, #cbd4e63d 0 .6px, transparent 1.3px),
+    radial-gradient(circle at 89% 62%, #ded6e96b 0 .7px, transparent 1.5px),
+    radial-gradient(circle at 13% 83%, #cbd4e655 0 .8px, transparent 1.6px),
+    radial-gradient(circle at 69% 90%, #cbd4e64d 0 .6px, transparent 1.3px),
+    radial-gradient(circle at 65% 16%, #cbd4e63d 0 .6px, transparent 1.3px);
+  background-size: 100% 720px;
+  background-repeat: repeat-y;
+}
+@media (max-width: 390px) { .home-header { padding-inline: 17px; } }
+@media (max-height: 690px) { .home-header { padding-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) { .home-settings { transition: none; } }

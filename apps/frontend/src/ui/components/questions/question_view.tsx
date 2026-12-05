@@ -1,7 +1,12 @@
+import { useEffect, useRef, useState } from 'react'
 import type { Question, QuestionAnswer } from '../../../domain/models/question/question.ts'
-import { FindMistakeQuestionView } from './find_mistake_question.tsx'
-import { MissingPhonemeQuestionView } from './missing_phoneme_question.tsx'
-import { WriteWholeQuestionView } from './write_whole_question.tsx'
+import {
+  TranscriptionExercise,
+  MissingPhonemeExercise,
+  PhonemeErrorExercise,
+  V11_ROWS,
+  V11_PHONEMES,
+} from '../../approved'
 
 type Props = {
   question: Question
@@ -11,8 +16,9 @@ type Props = {
   pronunciationVolume: number
   onTap: () => void
   onAnswer: (answer: QuestionAnswer) => void
+  progress: number
+  onQuit: () => void
 }
-
 export function QuestionView({
   question,
   keyboardPhonemes,
@@ -21,40 +27,77 @@ export function QuestionView({
   pronunciationVolume,
   onTap,
   onAnswer,
+  progress,
+  onQuit,
 }: Props) {
+  const [value, setValue] = useState<string[]>([])
+  const audio = useRef<HTMLAudioElement | null>(null)
+  useEffect(
+    () => () => {
+      audio.current?.pause()
+    },
+    []
+  )
+  const extraPhonemes = [
+    ...new Set([
+      ...keyboardPhonemes,
+      ...(question.type === 'missing_phoneme' ? question.options : []),
+    ]),
+  ].filter((token) => !V11_PHONEMES.includes(token))
+  const keyboardRows = extraPhonemes.length ? [...V11_ROWS, extraPhonemes] : V11_ROWS
+  const common = {
+    word: question.promptWord,
+    progress,
+    onQuit,
+    disabled,
+    onPlayAudio: () => {
+      audio.current?.pause()
+      audio.current = new Audio(question.pronunciationUrl)
+      audio.current.volume = pronunciationVolume
+      void audio.current.play().catch(() => undefined)
+    },
+  }
   switch (question.type) {
     case 'write_whole':
       return (
-        <WriteWholeQuestionView
-          question={question}
-          keyboardPhonemes={keyboardPhonemes}
-          disabled={disabled}
-          autoValidate={autoValidate}
-          pronunciationVolume={pronunciationVolume}
-          onTap={onTap}
-          onAnswer={onAnswer}
+        <TranscriptionExercise
+          {...common}
+          value={value}
+          slotCount={question.answerPhonemes.length}
+          keyboardRows={keyboardRows}
+          enabledPhonemes={keyboardPhonemes}
+          onChange={(tokens) => {
+            onTap()
+            setValue(tokens)
+            if (autoValidate && tokens.length === question.answerPhonemes.length)
+              onAnswer({ type: question.type, phonemes: tokens })
+          }}
+          onSubmit={() => onAnswer({ type: question.type, phonemes: value })}
         />
       )
     case 'missing_phoneme':
       return (
-        <MissingPhonemeQuestionView
-          question={question}
-          disabled={disabled}
+        <MissingPhonemeExercise
+          {...common}
+          phonemes={question.transcription}
+          keyboardRows={keyboardRows}
+          missingIndex={question.targetIndex}
+          answer={question.answer}
+          choices={question.options}
           autoValidate={autoValidate}
-          pronunciationVolume={pronunciationVolume}
           onTap={onTap}
-          onAnswer={onAnswer}
+          onAnswer={(phoneme) => onAnswer({ type: question.type, phoneme })}
         />
       )
     case 'find_mistake':
       return (
-        <FindMistakeQuestionView
-          question={question}
-          disabled={disabled}
+        <PhonemeErrorExercise
+          {...common}
+          phonemes={question.displayedTranscription}
+          incorrectIndex={question.hasMistake ? (question.wrongIndex ?? undefined) : undefined}
           autoValidate={autoValidate}
-          pronunciationVolume={pronunciationVolume}
           onTap={onTap}
-          onAnswer={onAnswer}
+          onAnswer={(wrongIndex) => onAnswer({ type: question.type, wrongIndex })}
         />
       )
   }

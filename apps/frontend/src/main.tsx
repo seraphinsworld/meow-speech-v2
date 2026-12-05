@@ -14,7 +14,7 @@ import { HttpUserSettingsRepository } from './infrastructure/repositories/http_u
 import { App } from './ui/app'
 import './ui/styles.css'
 import './ui/questionnaire.css'
-import './ui/settings.css'
+import './ui/integration.css'
 import './ui/vocabulary.css'
 
 const queryClient = new QueryClient({

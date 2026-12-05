@@ -1,0 +1,66 @@
+/* Approved screens own safe-area padding; legacy screens retain their existing inset. */
+body:has(.home-screen, .settings-screen, .te-exercise) {
+  padding: 0;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+.app-correction {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 600px);
+  padding: 16px;
+  background: #fff9f3;
+  z-index: 20;
+  box-shadow: 0 -4px 24px #0002;
+}
+.app-correction .question-feedback {
+  margin: 0 0 12px;
+}
+.app-correction button {
+  width: 100%;
+}
+.app-account-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  background: #17111e;
+}
+.app-account-links a,
+.app-account-links button {
+  color: #fff;
+  background: none;
+  border: 0;
+  font: inherit;
+}
+.app-save-error {
+  position: fixed;
+  bottom: 10px;
+  left: 5%;
+  right: 5%;
+  padding: 16px;
+  background: #fff0ec;
+  color: #852d20;
+  z-index: 30;
+}
+.app-map-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #e8d8ef;
+  text-decoration: none;
+}
+.app-map-caption {
+  color: #c9c1d5;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+/* Avoid the legacy global disabled fade stacking with the approved state styles. */
+:is(.home-screen, .te-exercise, .settings-screen) button:disabled {
+  opacity: 1;
+  cursor: default;
+}
