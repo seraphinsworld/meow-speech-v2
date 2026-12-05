@@ -8,6 +8,8 @@ The original library remains untouched.
 
 - The map has 15 learning levels (the backend's historical units). Clicking a node
   opens `/levels/:unitId/session` directly. Old two-level URLs redirect here.
+- The suggested node is always the highest unlocked level, even when fully mastered.
+  LevelMap centers it on mount (including return from a session) and on progression changes.
 - Each completed session adds one progression step, capped at 15. Three sessions
   unlock the next learning level. Five steps per mastery: I 0–5, II 6–10, III 11–15.
   At 15, new review sessions remain playable; the ring stays III, 5/5.

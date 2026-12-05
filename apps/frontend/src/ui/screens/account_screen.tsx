@@ -9,7 +9,8 @@ export function AccountScreen({ user }: Props) {
   const { units, isLoading, error } = useUnits()
   const navigate = useNavigate()
   const levels = useMemo<LevelMapEntry[]>(() => {
-    const current = units.find((unit) => unit.isActive && unit.levelsCompleted < unit.totalLevels)
+    // Suggest the highest unlocked level, including fully mastered review levels.
+    const current = units.filter((unit) => unit.isActive).sort((a, b) => b.id - a.id)[0]
     return [...units]
       .sort((a, b) => b.id - a.id)
       .map((unit) => ({
