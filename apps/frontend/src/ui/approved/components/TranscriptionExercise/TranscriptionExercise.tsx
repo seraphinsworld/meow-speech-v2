@@ -14,6 +14,8 @@ export interface TranscriptionExerciseProps {
   slotCount: number;
   onChange: (tokens: string[]) => void;
   onSubmit: () => void;
+  /** Hide when the consuming app validates answers automatically. */
+  showSubmit?: boolean;
   onPlayAudio?: () => void;
   title?: string;
   instruction?: string;
@@ -34,6 +36,7 @@ export function TranscriptionExercise({
   slotCount,
   onChange,
   onSubmit,
+  showSubmit = true,
   onPlayAudio,
   title = "Transcription phonétique",
   instruction = "Écris toute la transcription phonétique.",
@@ -118,14 +121,14 @@ export function TranscriptionExercise({
             if (!disabled) onChange(value.slice(0, -1));
           }}
         />
-        <button
+        {showSubmit && <button
           className="te-submit"
           type="button"
           disabled={disabled || !complete || slotCount < 1}
           onClick={onSubmit}
         >
           Valider <span aria-hidden="true">→</span>
-        </button>
+        </button>}
       </div>
     </section>
   );

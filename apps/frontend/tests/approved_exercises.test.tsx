@@ -67,6 +67,7 @@ it('keeps multi-character tokens intact and supports curriculum-only phonemes', 
       onAnswer={onAnswer}
     />
   )
+  expect(screen.queryByRole('button', { name: /Valider/ })).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: 'Insérer tʃ' }))
   expect(onAnswer).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', { name: 'Insérer ɚ' }))

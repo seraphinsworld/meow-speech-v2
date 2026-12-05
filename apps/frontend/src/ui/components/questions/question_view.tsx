@@ -61,6 +61,7 @@ export function QuestionView({
     case 'write_whole':
       return (
         <TranscriptionExercise
+          showSubmit={!autoValidate}
           {...common}
           value={value}
           slotCount={question.answerPhonemes.length}
