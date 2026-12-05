@@ -95,6 +95,7 @@ it('keeps the wrong answer visible and reuses the submit control to continue in 
   )
   expect(screen.getByRole('group', { name: /Transcription/ }).textContent).toBe('ɚ')
   expect(screen.getByText('La bonne transcription était /ɝ/.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Insérer ɚ' })).toBeNull()
   expect(screen.queryByRole('button', { name: /Valider/ })).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: /Continuer/ }))
   expect(onContinue).toHaveBeenCalledTimes(1)

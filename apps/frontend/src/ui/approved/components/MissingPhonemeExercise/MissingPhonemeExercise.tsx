@@ -76,7 +76,7 @@ export function MissingPhonemeExercise({
         </p>
       </div>
       <div className="te-input-area">
-        <PhoneticKeyboard
+        {!onContinue && <PhoneticKeyboard
           rows={keyboardRows}
           disabled={disabled}
           enabledPhonemes={correct ? [] : choices}
@@ -89,7 +89,7 @@ export function MissingPhonemeExercise({
           }}
           onBackspace={() => setSelected("")}
           backspaceDisabled={!selected || correct || disabled}
-        />
+        />}
         {(onContinue || (onAnswer && !autoValidate)) && <button className="te-submit" type="button" disabled={!onContinue && (disabled || !selected)} onClick={() => onContinue ? onContinue() : onAnswer?.(selected)}>{onContinue ? "Continuer" : "Valider"} →</button>}
       </div>
     </section>

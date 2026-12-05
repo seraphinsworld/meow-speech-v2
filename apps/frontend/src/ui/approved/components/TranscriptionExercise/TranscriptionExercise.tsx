@@ -109,7 +109,7 @@ export function TranscriptionExercise({
         </p>
       </div>
       <div className="te-input-area">
-        <PhoneticKeyboard
+        {!onContinue && <PhoneticKeyboard
           rows={keyboardRows}
           enabledPhonemes={complete ? [] : enabledPhonemes}
           disabledPhonemes={disabledPhonemes}
@@ -122,7 +122,7 @@ export function TranscriptionExercise({
           onBackspace={() => {
             if (!disabled) onChange(value.slice(0, -1));
           }}
-        />
+        />}
         {(showSubmit || onContinue) && <button
           className="te-submit"
           type="button"
