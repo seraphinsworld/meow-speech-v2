@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PhoneticKeyboard } from "../PhoneticKeyboard/PhoneticKeyboard";
 import "../TranscriptionExercise/TranscriptionExercise.scss";
 import { PhonemeSlots } from "../PhonemeSlots/PhonemeSlots";
+import { LivesIndicator } from "../LivesIndicator/LivesIndicator";
 
 export interface MissingPhonemeExerciseProps {
   word: string;
@@ -21,6 +22,7 @@ export interface MissingPhonemeExerciseProps {
   onTap?: () => void;
   feedback?: string;
   onContinue?: () => void;
+  lives?: number;
 }
 
 /** Choose the missing token using the V11 keyboard. */
@@ -41,6 +43,7 @@ export function MissingPhonemeExercise({
   onTap,
   feedback,
   onContinue,
+  lives,
 }: MissingPhonemeExerciseProps) {
   const [selected, setSelected] = useState("");
   const correct = !onAnswer && selected === answer;
@@ -53,7 +56,10 @@ export function MissingPhonemeExercise({
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
           </button>
         )}
-        <progress className="te-progress" max={1} value={Math.max(0, Math.min(1, progress))} aria-label="Progression de la séance" />
+        <div className="te-header-content">
+          <progress className="te-progress" max={1} value={Math.max(0, Math.min(1, progress))} aria-label="Progression de la séance" />
+          {lives !== undefined && <LivesIndicator remaining={lives} />}
+        </div>
       </header>
       <div className="te-card">
         <div className="te-prompt">

@@ -7,6 +7,7 @@ import {
   type PhonemeSlotsProps,
 } from "../PhonemeSlots/PhonemeSlots";
 import "./TranscriptionExercise.scss";
+import { LivesIndicator } from "../LivesIndicator/LivesIndicator";
 
 export interface TranscriptionExerciseProps {
   word: string;
@@ -29,6 +30,7 @@ export interface TranscriptionExerciseProps {
   enabledPhonemes?: PhoneticKeyboardProps["enabledPhonemes"];
   disabledPhonemes?: PhoneticKeyboardProps["disabledPhonemes"];
   keyboardRows?: PhoneticKeyboardProps["rows"];
+  lives?: number;
 }
 /** Composition only. The parent provides word, audio, answer checking and lesson state. */
 export function TranscriptionExercise({
@@ -50,6 +52,7 @@ export function TranscriptionExercise({
   enabledPhonemes,
   disabledPhonemes,
   keyboardRows,
+  lives,
 }: TranscriptionExerciseProps) {
   const complete = value.length === slotCount;
   return (
@@ -67,12 +70,10 @@ export function TranscriptionExercise({
             </svg>
           </button>
         )}
-        <progress
-          className="te-progress"
-          max={1}
-          value={Math.max(0, Math.min(1, progress))}
-          aria-label="Progression de la séance"
-        />
+        <div className="te-header-content">
+          <progress className="te-progress" max={1} value={Math.max(0, Math.min(1, progress))} aria-label="Progression de la séance" />
+          {lives !== undefined && <LivesIndicator remaining={lives} />}
+        </div>
       </header>
       <div className="te-card">
         <div className="te-prompt">

@@ -8,6 +8,8 @@ type Props = {
   nextLevelNumber: number | null
   nextUnit: { id: number; title: string } | null
   questionCount: number
+  attemptedQuestionCount: number
+  interrupted: boolean
   mistakes: Question[]
   completionStatus: 'pending' | 'saving' | 'saved' | 'error'
   completionError: string | null
@@ -18,6 +20,8 @@ export function LevelSummary({
   unitId,
   nextUnit,
   questionCount,
+  attemptedQuestionCount,
+  interrupted,
   mistakes,
   completionStatus,
   completionError,
@@ -26,19 +30,20 @@ export function LevelSummary({
   return (
     <main className="questionnaire-screen">
       <section className="questionnaire-card level-summary">
-        <span className="eyebrow">SESSION DU NIVEAU {unitId} TERMINÉE</span>
-        <h1>{mistakes.length === 0 ? 'Bravo !' : 'C’est terminé.'}</h1>
+        <span className="eyebrow">SESSION DU NIVEAU {unitId} {interrupted ? 'INTERROMPUE' : 'TERMINÉE'}</span>
+        <h1>{interrupted ? 'On reprend plus tard.' : mistakes.length === 0 ? 'Bravo !' : 'C’est terminé.'}</h1>
         <p className="summary-score">
-          {questionCount - mistakes.length} bonnes réponses sur {questionCount}
+          {attemptedQuestionCount - mistakes.length} bonnes réponses sur {attemptedQuestionCount}
+          {interrupted ? ` · ${mistakes.length} erreurs, plus de vies` : ` · ${questionCount} questions`}
         </p>
-        {mistakes.length > 0 ? (
+        {!interrupted && mistakes.length > 0 ? (
           <MistakeReview mistakes={mistakes} />
-        ) : (
+        ) : !interrupted ? (
           <p className="summary-perfect">Aucune faute à revoir. Bien joué !</p>
-        )}
-        {completionStatus === 'saving' && <p role="status">Enregistrement de votre progression…</p>}
-        {completionStatus === 'saved' && <p role="status">Votre progression est enregistrée.</p>}
-        {completionStatus === 'error' && (
+        ) : <p className="summary-perfect">Trois cœurs ont été perdus. Repose-toi et retente ta chance !</p>}
+        {!interrupted && completionStatus === 'saving' && <p role="status">Enregistrement de votre progression…</p>}
+        {!interrupted && completionStatus === 'saved' && <p role="status">Votre progression est enregistrée.</p>}
+        {!interrupted && completionStatus === 'error' && (
           <p className="units-error" role="alert">
             {completionError ?? 'Impossible d’enregistrer votre progression.'}{' '}
             <button type="button" onClick={onRetry}>
@@ -46,10 +51,10 @@ export function LevelSummary({
             </button>
           </p>
         )}
-        {completionStatus === 'saved' && (
+        {(interrupted || completionStatus === 'saved') && (
           <nav className="summary-next-actions" aria-label="Continuer ton parcours">
             <Link className="primary-button" to={`/levels/${unitId}/session`}>
-              Nouvelle session
+              {interrupted ? 'Recommencer la session' : 'Nouvelle session'}
             </Link>
             {nextUnit && (
               <Link className="secondary-button" to={`/levels/${nextUnit.id}/session`}>

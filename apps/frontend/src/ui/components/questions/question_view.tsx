@@ -20,6 +20,7 @@ type Props = {
   onQuit: () => void
   feedback?: string
   onContinue?: () => void
+  lives?: number
 }
 export function QuestionView({
   question,
@@ -33,6 +34,7 @@ export function QuestionView({
   onQuit,
   feedback,
   onContinue,
+  lives,
 }: Props) {
   const [value, setValue] = useState<string[]>([])
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -53,6 +55,7 @@ export function QuestionView({
     word: question.promptWord,
     progress,
     onQuit,
+    lives,
     disabled,
     feedback,
     onContinue,

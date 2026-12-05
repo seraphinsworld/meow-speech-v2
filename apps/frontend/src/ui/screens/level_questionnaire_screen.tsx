@@ -44,6 +44,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
   const [questionIndex, setQuestionIndex] = useState(0)
   const [revealedQuestion, setRevealedQuestion] = useState<Question | null>(null)
   const [mistakes, setMistakes] = useState<Question[]>([])
+  const [interrupted, setInterrupted] = useState(false)
   const [results, setResults] = useState<
     Array<{ questionId: string; word: string; correct: boolean }>
   >([])
@@ -64,7 +65,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
     settings.pronunciationVolume,
   ])
   const completion = useLevelCompletion({
-    enabled: isFinished,
+    enabled: isFinished && !interrupted,
     unitId,
     levelNumber,
     sessionId: level?.sessionId ?? null,
@@ -115,7 +116,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
 
   if (!level) return <Navigate to="/" replace />
 
-  if (questionIndex >= level.questions.length) {
+  if (questionIndex >= level.questions.length || (interrupted && !revealedQuestion)) {
     return (
       <LevelSummary
         unitId={unitId}
@@ -123,6 +124,8 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
         nextLevelNumber={null}
         nextUnit={nextUnit ? { id: nextUnit.id, title: nextUnit.title } : null}
         questionCount={level.questions.length}
+        attemptedQuestionCount={results.length}
+        interrupted={interrupted}
         mistakes={mistakes}
         completionStatus={completion.status}
         completionError={completion.error}
@@ -152,6 +155,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
       ...current,
       { questionId: currentQuestion.id, word: currentQuestion.vocabularyWord, correct: false },
     ])
+    if (mistakes.length + 1 >= 3) setInterrupted(true)
     setRevealedQuestion(currentQuestion)
   }
 
@@ -166,6 +170,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
     <main className="app-exercise">
       <QuestionView
         progress={progress / 100}
+        lives={3 - mistakes.length}
         onQuit={() => navigate('/')}
         key={question.id}
         question={question}

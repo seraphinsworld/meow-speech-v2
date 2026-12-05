@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../TranscriptionExercise/TranscriptionExercise.scss";
 import "./PhonemeErrorExercise.scss";
+import { LivesIndicator } from "../LivesIndicator/LivesIndicator";
 
 export interface PhonemeErrorExerciseProps {
   word: string;
@@ -18,6 +19,7 @@ export interface PhonemeErrorExerciseProps {
   onTap?: () => void;
   feedback?: string;
   onContinue?: () => void;
+  lives?: number;
 }
 
 /** Identify the incorrect phoneme, or confirm that the transcription is correct. */
@@ -35,6 +37,7 @@ export function PhonemeErrorExercise({
   onTap,
   feedback,
   onContinue,
+  lives,
 }: PhonemeErrorExerciseProps) {
   const [selected, setSelected] = useState<number | "none" | null>(null);
   const isCorrect = !onAnswer && selected !== null && (incorrectIndex === undefined
@@ -55,7 +58,10 @@ export function PhonemeErrorExercise({
         {onQuit && <button className="te-quit" type="button" onClick={onQuit} aria-label="Quitter l’exercice">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
         </button>}
-        <progress className="te-progress" max={1} value={Math.max(0, Math.min(1, progress))} aria-label="Progression de la séance" />
+        <div className="te-header-content">
+          <progress className="te-progress" max={1} value={Math.max(0, Math.min(1, progress))} aria-label="Progression de la séance" />
+          {lives !== undefined && <LivesIndicator remaining={lives} />}
+        </div>
       </header>
       <div className="te-card">
         <div className="te-prompt">
