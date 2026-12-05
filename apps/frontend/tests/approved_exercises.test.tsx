@@ -73,3 +73,30 @@ it('keeps multi-character tokens intact and supports curriculum-only phonemes', 
   await userEvent.click(screen.getByRole('button', { name: 'Insérer ɚ' }))
   expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ type: 'write_whole', phonemes: ['tʃ', 'ɚ'] })
 })
+
+it('keeps the wrong answer visible and reuses the submit control to continue in automatic mode', async () => {
+  const onAnswer = vi.fn()
+  const onContinue = vi.fn()
+  const question = new WriteWholeQuestion({ ...base, type: 'write_whole', answerPhonemes: ['ɝ'] })
+  const { rerender } = render(<QuestionView {...props} question={question} onAnswer={onAnswer} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Insérer ɚ' }))
+  rerender(
+    <QuestionView
+      {...props}
+      question={question}
+      onAnswer={onAnswer}
+      disabled
+      feedback="La bonne transcription était /ɝ/."
+      onContinue={onContinue}
+    />
+  )
+  expect(screen.getByRole('group', { name: /Transcription/ }).getAttribute('data-status')).toBe(
+    'incorrect'
+  )
+  expect(screen.getByRole('group', { name: /Transcription/ }).textContent).toBe('ɚ')
+  expect(screen.getByText('La bonne transcription était /ɝ/.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Valider/ })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: /Continuer/ }))
+  expect(onContinue).toHaveBeenCalledTimes(1)
+  expect(onAnswer).toHaveBeenCalledTimes(1)
+})

@@ -16,6 +16,7 @@ export interface TranscriptionExerciseProps {
   onSubmit: () => void;
   /** Hide when the consuming app validates answers automatically. */
   showSubmit?: boolean;
+  onContinue?: () => void;
   onPlayAudio?: () => void;
   title?: string;
   instruction?: string;
@@ -37,6 +38,7 @@ export function TranscriptionExercise({
   onChange,
   onSubmit,
   showSubmit = true,
+  onContinue,
   onPlayAudio,
   title = "Transcription phonétique",
   instruction = "Écris toute la transcription phonétique.",
@@ -102,7 +104,7 @@ export function TranscriptionExercise({
             if (!disabled) onChange(value.slice(0, -1));
           }}
         />
-        <p className="te-feedback" role="status">
+        <p className={`te-feedback${status === "incorrect" ? " is-incorrect" : ""}`} role="status">
           {feedback}
         </p>
       </div>
@@ -121,13 +123,13 @@ export function TranscriptionExercise({
             if (!disabled) onChange(value.slice(0, -1));
           }}
         />
-        {showSubmit && <button
+        {(showSubmit || onContinue) && <button
           className="te-submit"
           type="button"
-          disabled={disabled || !complete || slotCount < 1}
-          onClick={onSubmit}
+          disabled={!onContinue && (disabled || !complete || slotCount < 1)}
+          onClick={onContinue ?? onSubmit}
         >
-          Valider <span aria-hidden="true">→</span>
+          {onContinue ? "Continuer" : "Valider"} <span aria-hidden="true">→</span>
         </button>}
       </div>
     </section>

@@ -39,3 +39,9 @@
 .te-exercise .pe-none:focus-visible { outline: 3px solid #f5d69c; outline-offset: 3px; }
 .te-exercise .pe-phoneme:disabled,
 .te-exercise .pe-none:disabled { cursor: default; }
+
+.pe-none[data-result="incorrect"] {
+  border-color: #e58b91;
+  color: #ffc2c6;
+  background: #593841;
+}

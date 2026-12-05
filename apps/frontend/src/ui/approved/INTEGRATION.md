@@ -37,3 +37,9 @@ The approved full-screen views own their safe-area insets, not the body.
 Disabled styling belongs to each approved component. Never apply a screen-wide
 `button:disabled { opacity: 1 }` override: it cancels the keyboard's 0.25 opacity.
 Legacy disabled-button styling explicitly excludes approved screen descendants.
+
+Wrong-answer correction stays inside each exercise: `feedback` appears below the
+answer, and `onContinue` changes the existing submit control to Continue (also in
+automatic mode). Inputs remain disabled, but Continue remains enabled. Transcription
+and missing-phoneme exercises reuse PhonemeSlots' incorrect state; error detection
+marks the selected answer incorrect. Do not reintroduce a fixed correction overlay.

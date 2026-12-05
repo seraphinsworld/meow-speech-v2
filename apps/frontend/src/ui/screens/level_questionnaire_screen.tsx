@@ -9,7 +9,7 @@ import type { Question, QuestionAnswer } from '../../domain/models/question/ques
 import { isLevelPlayable, isUnitActive } from '../../domain/models/units.ts'
 import { AppHeader } from '../components/app_header.tsx'
 import { LevelSummary } from '../components/questions/level_summary.tsx'
-import { QuestionFeedback } from '../components/questions/question_feedback.tsx'
+import { correctionForQuestion } from '../components/questions/question_feedback.tsx'
 import { QuestionView } from '../components/questions/question_view.tsx'
 
 type Props = { onLogout: () => void; isLoggingOut: boolean }
@@ -176,20 +176,10 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
         onTap={() => {
           if (settings.soundEffectsEnabled) playKeyboardTap(settings.soundEffectsVolume)
         }}
+        feedback={revealedQuestion ? correctionForQuestion(revealedQuestion) : undefined}
+        onContinue={revealedQuestion ? continueAfterCorrection : undefined}
         onAnswer={submitAnswer}
       />
-      {revealedQuestion && (
-        <div className="app-correction">
-          <QuestionFeedback question={revealedQuestion} />
-          <button
-            className="primary-button question-submit"
-            type="button"
-            onClick={continueAfterCorrection}
-          >
-            Continuer
-          </button>
-        </div>
-      )}
     </main>
   )
 }

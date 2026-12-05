@@ -16,6 +16,8 @@ export interface PhonemeErrorExerciseProps {
   autoValidate?: boolean;
   disabled?: boolean;
   onTap?: () => void;
+  feedback?: string;
+  onContinue?: () => void;
 }
 
 /** Identify the incorrect phoneme, or confirm that the transcription is correct. */
@@ -31,6 +33,8 @@ export function PhonemeErrorExercise({
   autoValidate = true,
   disabled = false,
   onTap,
+  feedback,
+  onContinue,
 }: PhonemeErrorExerciseProps) {
   const [selected, setSelected] = useState<number | "none" | null>(null);
   const isCorrect = !onAnswer && selected !== null && (incorrectIndex === undefined
@@ -71,18 +75,18 @@ export function PhonemeErrorExercise({
               aria-label={`Phonème ${phoneme}, position ${index + 1}`}
               aria-pressed={selected === index}
               data-selected={selected === index}
-              data-result={!onAnswer && selected === index ? (isCorrect ? "correct" : "incorrect") : undefined}
+              data-result={onContinue && selected === index ? "incorrect" : !onAnswer && selected === index ? (isCorrect ? "correct" : "incorrect") : undefined}
               onClick={() => choose(index)}
             >{phoneme}</button>
           ))}
         </div>
-        <button className="pe-none" type="button" disabled={isCorrect || disabled} aria-pressed={selected === "none"} onClick={() => choose("none")}>
+        <button className="pe-none" data-result={onContinue && selected === "none" ? "incorrect" : undefined} type="button" disabled={isCorrect || disabled} aria-pressed={selected === "none"} onClick={() => choose("none")}>
           Aucune erreur
         </button>
         <p className={`te-feedback${selected !== null && !isCorrect ? " is-incorrect" : ""}`} role="status">
-          {onAnswer ? "" : isCorrect ? "Bravo, bien repéré !" : selected !== null ? "Pas tout à fait. Essaie encore." : ""}
+          {feedback ?? (onAnswer ? "" : isCorrect ? "Bravo, bien repéré !" : selected !== null ? "Pas tout à fait. Essaie encore." : "")}
         </p>
-        {onAnswer && !autoValidate && <button className="te-submit" disabled={disabled || selected === null} onClick={() => onAnswer(selected === "none" ? null : selected)}>Valider →</button>}
+        {(onContinue || (onAnswer && !autoValidate)) && <button className="te-submit" type="button" disabled={!onContinue && (disabled || selected === null)} onClick={() => onContinue ? onContinue() : onAnswer?.(selected === "none" ? null : selected)}>{onContinue ? "Continuer" : "Valider"} →</button>}
       </div>
     </section>
   );

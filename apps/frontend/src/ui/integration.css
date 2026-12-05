@@ -7,23 +7,6 @@ body:has(.home-screen, .settings-screen, .te-exercise) {
 *::after {
   box-sizing: border-box;
 }
-.app-correction {
-  position: fixed;
-  bottom: env(safe-area-inset-bottom, 0px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100%, 600px);
-  padding: 16px;
-  background: #fff9f3;
-  z-index: 20;
-  box-shadow: 0 -4px 24px #0002;
-}
-.app-correction .question-feedback {
-  margin: 0 0 12px;
-}
-.app-correction button {
-  width: 100%;
-}
 .app-account-links {
   display: flex;
   justify-content: center;

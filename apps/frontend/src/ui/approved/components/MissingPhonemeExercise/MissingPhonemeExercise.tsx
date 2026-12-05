@@ -19,6 +19,8 @@ export interface MissingPhonemeExerciseProps {
   autoValidate?: boolean;
   disabled?: boolean;
   onTap?: () => void;
+  feedback?: string;
+  onContinue?: () => void;
 }
 
 /** Choose the missing token using the V11 keyboard. */
@@ -37,6 +39,8 @@ export function MissingPhonemeExercise({
   autoValidate = true,
   disabled = false,
   onTap,
+  feedback,
+  onContinue,
 }: MissingPhonemeExerciseProps) {
   const [selected, setSelected] = useState("");
   const correct = !onAnswer && selected === answer;
@@ -64,11 +68,11 @@ export function MissingPhonemeExercise({
         <PhonemeSlots
           value={phonemes.map((phoneme, index) => index === missingIndex ? selected : phoneme)}
           length={phonemes.length}
-          activeIndex={correct ? -1 : missingIndex}
-          status={correct ? "correct" : !onAnswer && selected ? "incorrect" : "idle"}
+          activeIndex={correct || onContinue ? -1 : missingIndex}
+          status={onContinue ? "incorrect" : correct ? "correct" : !onAnswer && selected ? "incorrect" : "idle"}
         />
         <p className={`te-feedback${selected && !correct ? " is-incorrect" : ""}`} role="status">
-          {onAnswer ? "" : correct ? "Bravo, c’est le bon phonème !" : selected ? "Pas tout à fait. Essaie encore." : ""}
+          {feedback ?? (onAnswer ? "" : correct ? "Bravo, c’est le bon phonème !" : selected ? "Pas tout à fait. Essaie encore." : "")}
         </p>
       </div>
       <div className="te-input-area">
@@ -86,7 +90,7 @@ export function MissingPhonemeExercise({
           onBackspace={() => setSelected("")}
           backspaceDisabled={!selected || correct || disabled}
         />
-        {onAnswer && !autoValidate && <button className="te-submit" disabled={disabled || !selected} onClick={() => onAnswer(selected)}>Valider →</button>}
+        {(onContinue || (onAnswer && !autoValidate)) && <button className="te-submit" type="button" disabled={!onContinue && (disabled || !selected)} onClick={() => onContinue ? onContinue() : onAnswer?.(selected)}>{onContinue ? "Continuer" : "Valider"} →</button>}
       </div>
     </section>
   );

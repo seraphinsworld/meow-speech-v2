@@ -18,6 +18,8 @@ type Props = {
   onAnswer: (answer: QuestionAnswer) => void
   progress: number
   onQuit: () => void
+  feedback?: string
+  onContinue?: () => void
 }
 export function QuestionView({
   question,
@@ -29,6 +31,8 @@ export function QuestionView({
   onAnswer,
   progress,
   onQuit,
+  feedback,
+  onContinue,
 }: Props) {
   const [value, setValue] = useState<string[]>([])
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -50,6 +54,8 @@ export function QuestionView({
     progress,
     onQuit,
     disabled,
+    feedback,
+    onContinue,
     onPlayAudio: () => {
       audio.current?.pause()
       audio.current = new Audio(question.pronunciationUrl)
@@ -63,6 +69,7 @@ export function QuestionView({
         <TranscriptionExercise
           showSubmit={!autoValidate}
           {...common}
+          status={onContinue ? 'incorrect' : 'idle'}
           value={value}
           slotCount={question.answerPhonemes.length}
           keyboardRows={keyboardRows}
