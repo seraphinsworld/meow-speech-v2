@@ -1,16 +1,10 @@
-.summary-next-actions {
+.summary-continue-action {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  margin: 28px 0 14px;
+  margin: 28px 0 0;
 }
-
-.summary-back-link {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12px;
+.summary-continue-action .primary-button {
+  width: 100%;
 }
 
 .summary-perfect {
@@ -120,17 +114,6 @@
 .summary-panel .mistake-review h2 {
   color: #e8d8ef;
 }
-.summary-panel .summary-next-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-}
-.summary-panel .summary-back-link {
-  min-height: 44px;
-  padding: 14px 0;
-  color: #d3bb94;
-  text-underline-offset: 4px;
-}
-
 .summary-emblem svg {
   width: 32px;
   height: 32px;

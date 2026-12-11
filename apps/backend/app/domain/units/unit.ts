@@ -1,5 +1,6 @@
 export type UnitDefinition = {
   id: number
+  position: number
   slug: string
   title: string
   activePhonemes: string[]
@@ -19,6 +20,7 @@ export class UnitProgressionError extends Error {
 export class Unit {
   readonly #definition: UnitDefinition
   readonly id: number
+  readonly position: number
   readonly slug: string
   readonly title: string
   readonly activePhonemes: string[]
@@ -36,6 +38,7 @@ export class Unit {
   ) {
     this.#definition = definition
     this.id = definition.id
+    this.position = definition.position
     this.slug = definition.slug
     this.title = definition.title
     this.activePhonemes = [...definition.activePhonemes]

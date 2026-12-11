@@ -24,6 +24,7 @@ export function UnitLevelsScreen(_props: Props) {
             const level = unit.totalLevels - index
             return {
               level,
+              phonemes: unit.activePhonemes,
               mastery: 1,
               steps: isLevelCompleted(unit, level) ? 5 : 0,
               current: isLevelActive(unit, level),

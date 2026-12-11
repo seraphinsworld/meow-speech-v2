@@ -12,11 +12,13 @@ export function AccountScreen({ user }: Props) {
   const navigate = useNavigate()
   const levels = useMemo<LevelMapEntry[]>(() => {
     // Suggest the highest unlocked level, including fully mastered review levels.
-    const current = units.filter((unit) => unit.isActive).sort((a, b) => b.id - a.id)[0]
+    const current = units.filter((unit) => unit.isActive).sort((a, b) => b.position - a.position)[0]
     return [...units]
-      .sort((a, b) => b.id - a.id)
+      .sort((a, b) => b.position - a.position)
       .map((unit) => ({
-        level: unit.id,
+        level: unit.position,
+        unitId: unit.id,
+        phonemes: unit.activePhonemes,
         mastery: Math.min(
           3,
           Math.floor(Math.max(0, unit.levelsCompleted - 1) / 5) + 1
@@ -25,7 +27,7 @@ export function AccountScreen({ user }: Props) {
           ? 0
           : ((Math.min(15, unit.levelsCompleted) - 1) % 5) + 1) as LevelMapEntry['steps'],
         locked: !unit.isActive,
-        current: unit.id === current?.id,
+        current: unit.position === current?.position,
       }))
   }, [units])
   if (isLoading || error || !units.length)
@@ -53,7 +55,7 @@ export function AccountScreen({ user }: Props) {
       levels={levels}
       title="Ton parcours"
       settingsHref="/settings"
-      onSelectLevel={(entry) => navigate(`/levels/${entry.level}/session`)}
+      onSelectLevel={(entry) => navigate(`/levels/${entry.unitId ?? entry.level}/session`)}
     />
   )
 }

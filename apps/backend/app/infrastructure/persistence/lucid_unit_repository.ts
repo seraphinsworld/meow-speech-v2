@@ -85,6 +85,7 @@ export class LucidUnitRepository implements UnitRepository {
         const bank = await loadUnitWordBank(definition)
         return {
           id: definition.id,
+          position: definition.position,
           locked: false,
           title: definition.title,
           slug: definition.slug,

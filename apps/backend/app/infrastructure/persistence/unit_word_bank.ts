@@ -11,8 +11,6 @@ const phonemeTokens = [
   'aɪ',
   'oʊ',
   'aʊ',
-  'ɝ',
-  'ɚ',
   'θ',
   'ð',
   'ʃ',
@@ -23,7 +21,6 @@ const phonemeTokens = [
   'ɛ',
   'ə',
   'æ',
-  'ʌ',
   'ɑ',
   'ɔ',
   'ʊ',
@@ -74,17 +71,20 @@ function parseCsvLine(line: string): string[] {
 }
 
 function tokenizeIpa(ipa: string): string[] {
-  const normalized =
-    ipa
-      .split(',')[0]
-      ?.trim()
-      .replace(/^\/+|\/+$/g, '')
-      .replace(/[ˈˌ.ː]/g, '')
-      .replaceAll('ɹ', 'r')
-      .replaceAll('ɡ', 'g')
-      .replace(/\s+/g, '') ?? ''
+  const ipaSegments = [...ipa.matchAll(/\/([^/\n]+)\//g)]
+  const normalized = (ipaSegments.length > 0 ? ipaSegments.map((match) => match[1]).join(' ') : ipa)
+    .replaceAll('ɹ', 'r')
+    .replaceAll('ɡ', 'g')
+    .replaceAll('[', '')
+    .replaceAll(']', '')
+    .replaceAll('(', '')
+    .replaceAll(')', '')
   const result: string[] = []
   for (let cursor = 0; cursor < normalized.length;) {
+    if (/[\s,;:ˈˌ.ː'\-]/u.test(normalized[cursor])) {
+      cursor++
+      continue
+    }
     const phoneme = phonemeTokens.find((candidate) => normalized.startsWith(candidate, cursor))
     if (phoneme) {
       result.push(phoneme)

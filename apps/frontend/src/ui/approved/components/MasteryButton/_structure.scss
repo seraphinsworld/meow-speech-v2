@@ -46,6 +46,12 @@
   letter-spacing: 1.2px;
   color: #f7e4dc;
 }
+.mc-phonemes {
+  max-width: 100%;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
 .mc-ring {
   position: absolute;
   inset: 14px;

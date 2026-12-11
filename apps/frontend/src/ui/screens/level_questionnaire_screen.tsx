@@ -73,9 +73,6 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   })
 
   const unit = unitsQuery.units.find((candidate) => candidate.id === unitId)
-  const nextUnit = unitsQuery.units.find(
-    (candidate) => candidate.id === unitId + 1 && isUnitActive(candidate)
-  )
 
   if (unitsQuery.isLoading || levelQuery.isLoading) return <SessionState />
   if (unitsQuery.error || levelQuery.error) return <SessionState error />
@@ -88,8 +85,6 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   if (questionIndex >= level.questions.length || (interrupted && !revealedQuestion)) {
     return (
       <LevelSummary
-        unitId={unitId}
-        nextUnit={nextUnit ? { id: nextUnit.id, title: nextUnit.title } : null}
         questionCount={level.questions.length}
         attemptedQuestionCount={results.length}
         interrupted={interrupted}

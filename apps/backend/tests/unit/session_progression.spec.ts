@@ -11,9 +11,12 @@ import {
 } from '../../app/infrastructure/persistence/unit_progress_store.js'
 
 test('next learning level unlocks after exactly three sessions', ({ assert }) => {
-  assert.lengthOf(unitDefinitions, 15)
+  assert.lengthOf(unitDefinitions, 12)
   for (const count of [0, 1, 2, 3, 15]) {
-    const unit = createUserUnitProgression(unitDefinitions[1], new Map([[1, count]]))
+    const unit = createUserUnitProgression(
+      unitDefinitions[1],
+      new Map([[unitDefinitions[0].id, count]])
+    )
     assert.equal(unit.isActive, count >= 3)
     assert.equal(unit.canPlayLevel(1), count >= 3)
   }
@@ -30,6 +33,7 @@ test('replays add one step and maximum mastery remains playable', ({ assert }) =
 test('stored replays advance once per completion and preserve historical sessions', async ({
   assert,
 }) => {
+  const unitId = unitDefinitions[0].id
   const trx = await db.transaction()
   try {
     const [userId] = await trx.table('users').insert({
@@ -37,18 +41,19 @@ test('stored replays advance once per completion and preserve historical session
       password: 'unused',
       created_at: new Date().toISOString(),
     })
-    await ensureUnitProgress(userId, 1, trx)
+    await ensureUnitProgress(userId, unitId, trx)
     await trx
       .from('user_unit_progress')
       .where('user_id', userId)
+      .where('unit_id', unitId)
       .update({ levels_completed: 1, completed_rounds: 6 })
-    assert.equal((await loadCompletedLevels(userId, trx)).get(1), 6)
-    assert.equal(await recordLevelCompletion(userId, 1, 1, trx), 7)
+    assert.equal((await loadCompletedLevels(userId, trx)).get(unitId), 6)
+    assert.equal(await recordLevelCompletion(userId, unitId, 1, trx), 7)
     for (let count = 8; count <= 17; count++) {
-      assert.equal(await recordLevelCompletion(userId, 1, 1, trx), Math.min(15, count))
+      assert.equal(await recordLevelCompletion(userId, unitId, 1, trx), Math.min(15, count))
     }
-    assert.equal((await loadUnitProgress(userId, 1, trx))?.completed_rounds, 17)
-    assert.equal((await loadCompletedLevels(userId, trx)).get(1), 15)
+    assert.equal((await loadUnitProgress(userId, unitId, trx))?.completed_rounds, 17)
+    assert.equal((await loadCompletedLevels(userId, trx)).get(unitId), 15)
   } finally {
     await trx.rollback()
   }
@@ -70,18 +75,19 @@ test('real sessions unlock at three and duplicate submissions never add progress
     })
   const sessions = new LucidLevelRepository()
   const units = new LucidUnitRepository()
+  const unitId = unitDefinitions[0].id
   for (let count = 1; count <= 3; count++) {
-    const session = await sessions.getLevel(userId, 1, count)
+    const session = await sessions.getLevel(userId, unitId, count)
     const results = session.questions.map((q) => ({
       questionId: q.id,
       word: q.vocabularyWord,
       correct: true,
     }))
     assert.equal(
-      (await sessions.complete(userId, 1, count, session.sessionId, results)).levelsCompleted,
+      (await sessions.complete(userId, unitId, count, session.sessionId, results)).levelsCompleted,
       count
     )
-    await assert.rejects(() => sessions.complete(userId, 1, count, session.sessionId, results))
+    await assert.rejects(() => sessions.complete(userId, unitId, count, session.sessionId, results))
     const progress = await units.userUnits(userId)
     assert.equal(progress[0].levelsCompleted, count)
     assert.equal(progress[1].isActive, count === 3)
@@ -89,14 +95,14 @@ test('real sessions unlock at three and duplicate submissions never add progress
   await db
     .from('user_unit_progress')
     .where('user_id', userId)
-    .where('unit_id', 1)
+    .where('unit_id', unitId)
     .update({ levels_completed: 15, completed_rounds: 15 })
-  const review = await sessions.getLevel(userId, 1, 15)
+  const review = await sessions.getLevel(userId, unitId, 15)
   assert.equal(
     (
       await sessions.complete(
         userId,
-        1,
+        unitId,
         15,
         review.sessionId,
         review.questions.map((q) => ({ questionId: q.id, word: q.vocabularyWord, correct: false }))
@@ -104,6 +110,6 @@ test('real sessions unlock at three and duplicate submissions never add progress
     ).levelsCompleted,
     15
   )
-  const next = await sessions.getLevel(userId, 1, 15)
+  const next = await sessions.getLevel(userId, unitId, 15)
   assert.notEqual(next.sessionId, review.sessionId)
 })

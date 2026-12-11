@@ -52,7 +52,7 @@ export function VocabularyScreen({ user, onLogout, isLoggingOut }: Props) {
                 </article>
               ) : (
                 <article className="vocabulary-unit" key={unit.id}>
-                  <span className="eyebrow">UNITÉ {unit.id}</span>
+                  <span className="eyebrow">NIVEAU {unit.position}</span>
                   <h2>{unit.title}</h2>
                   <p className="vocabulary-phonemes">{unit.activePhonemes.join(' · ')}</p>
                   <VocabularyGroup

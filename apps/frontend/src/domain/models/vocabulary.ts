@@ -4,6 +4,7 @@ export type UnitVocabulary =
   | { id: number; locked: true }
   | {
       id: number
+      position: number
       locked: false
       title: string
       slug: string

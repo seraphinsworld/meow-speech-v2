@@ -15,6 +15,8 @@ export interface MasteryButtonProps extends Omit<
   mastery: MasteryTier;
   /** Completed segments in the current cycle. The parent owns progression rules. */
   steps: ProgressSteps;
+  /** Phonemes taught by this level; shown only when the level is unlocked. */
+  phonemes?: readonly string[];
   /** Shows the moving champagne reflection; ignored when disabled. */
   current?: boolean;
 }
@@ -26,6 +28,7 @@ export const MasteryButton = forwardRef<HTMLButtonElement, MasteryButtonProps>(
       level,
       mastery,
       steps,
+      phonemes = [],
       current = false,
       disabled = false,
       className = "",
@@ -36,9 +39,10 @@ export const MasteryButton = forwardRef<HTMLButtonElement, MasteryButtonProps>(
     ref,
   ) {
     const isCurrent = current && !disabled;
+    const phonemeLabel = phonemes.join(", ")
     const label = disabled
       ? `Niveau ${level}, verrouillé`
-      : `Niveau ${level}, maîtrise ${mastery} sur 3, ${steps} étapes sur 5${isCurrent ? ", niveau actuel" : ""}`;
+      : `Niveau ${level}${phonemeLabel ? `, phonèmes ${phonemeLabel}` : ""}, maîtrise ${mastery} sur 3, ${steps} étapes sur 5${isCurrent ? ", niveau actuel" : ""}`;
 
     return (
       <button
@@ -59,7 +63,9 @@ export const MasteryButton = forwardRef<HTMLButtonElement, MasteryButtonProps>(
               <path d="M8 10V7a4 4 0 0 1 8 0v3" />
             </svg>
           ) : (
-            <span className="mc-count">{steps} / 5</span>
+            <span className="mc-count mc-phonemes">
+              {phonemeLabel || `${steps} / 5`}
+            </span>
           )}
         </span>
         <ProgressRing steps={disabled ? 0 : steps} />

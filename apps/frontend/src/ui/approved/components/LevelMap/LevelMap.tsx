@@ -5,6 +5,9 @@ import "./LevelMap.scss";
 
 export interface LevelMapEntry {
   level: number;
+  /** Optional API identifier when the displayed level differs from its stored ID. */
+  unitId?: number;
+  phonemes?: readonly string[];
   mastery: MasteryTier;
   steps: ProgressSteps;
   current?: boolean;
@@ -87,6 +90,7 @@ export function LevelMap({ levels, onSelect }: LevelMapProps) {
                   level={entry.level}
                   mastery={entry.mastery}
                   steps={entry.steps}
+                  phonemes={entry.phonemes}
                   current={entry.current}
                   disabled={entry.locked}
                   onClick={() => onSelect?.(entry)}

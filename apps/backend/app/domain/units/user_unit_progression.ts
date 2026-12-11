@@ -5,7 +5,8 @@ export function createUserUnitProgression(
   definition: UnitDefinition,
   completedLevels: ReadonlyMap<number, number>
 ): Unit {
-  const previousUnit = unitDefinitions.find((unit) => unit.id === definition.id - 1)
+  const definitionIndex = unitDefinitions.findIndex((unit) => unit.id === definition.id)
+  const previousUnit = definitionIndex > 0 ? unitDefinitions[definitionIndex - 1] : undefined
   const previousUnitHasCompletedLevel = previousUnit
     ? (completedLevels.get(previousUnit.id) ?? 0) >= 3
     : null

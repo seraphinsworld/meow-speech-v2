@@ -1,5 +1,6 @@
 export type Unit = {
   id: number
+  position: number
   slug: string
   title: string
   activePhonemes: string[]

@@ -6,8 +6,6 @@ import './level_summary.css'
 import { MistakeReview } from './mistake_review.tsx'
 
 type Props = {
-  unitId: number
-  nextUnit: { id: number; title: string } | null
   questionCount: number
   attemptedQuestionCount: number
   interrupted: boolean
@@ -18,8 +16,6 @@ type Props = {
 }
 
 export function LevelSummary({
-  unitId,
-  nextUnit,
   questionCount,
   attemptedQuestionCount,
   interrupted,
@@ -31,6 +27,7 @@ export function LevelSummary({
   return (
     <PageShell
       className="session-summary"
+      hideBack
       title={
         interrupted
           ? 'Chaque essai te fait avancer.'
@@ -86,20 +83,12 @@ export function LevelSummary({
           </p>
         )}
         {(interrupted || completionStatus === 'saved') && (
-          <nav className="summary-next-actions" aria-label="Continuer ton parcours">
-            <Link className="primary-button" to={`/levels/${unitId}/session`}>
-              {interrupted ? 'Recommencer la session' : 'Nouvelle session'}
+          <div className="summary-continue-action">
+            <Link className="primary-button" to="/">
+              Continuer
             </Link>
-            {!interrupted && nextUnit && (
-              <Link className="secondary-button" to={`/levels/${nextUnit.id}/session`}>
-                Niveau {nextUnit.id} →
-              </Link>
-            )}
-          </nav>
+          </div>
         )}
-        <Link className="summary-back-link" to="/">
-          Retour au parcours
-        </Link>
       </section>
     </PageShell>
   )
