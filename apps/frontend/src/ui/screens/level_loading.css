@@ -1,6 +1,16 @@
+.level-loading-page {
+  display: flex;
+  flex-direction: column;
+}
+
 .level-loading-page .page-content {
   width: min(calc(100% - 32px), 760px);
-  margin-top: clamp(18px, 4dvh, 42px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin: 0 auto;
+  padding-block: 24px;
 }
 
 .level-loading-page .page-heading {
@@ -8,15 +18,28 @@
 }
 
 .level-loading {
-  display: grid;
-  min-height: clamp(250px, 39dvh, 360px);
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: min(48dvh, 560px);
+}
+
+.level-loading-title {
+  max-width: 22ch;
+  margin: clamp(24px, 5dvh, 56px) 0 0;
+  color: #e8d8ef;
+  font-size: clamp(30px, 7vw, 44px);
+  font-weight: 600;
+  letter-spacing: -1.2px;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .level-loading-card {
   display: flex;
   width: min(100%, 560px);
-  min-height: 230px;
+  min-height: 280px;
   flex-direction: column;
   align-items: center;
   justify-content: center;

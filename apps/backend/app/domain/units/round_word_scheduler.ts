@@ -90,7 +90,10 @@ function selectNewWords(
   alreadySelected: number,
   options: ScheduleOptions
 ): ScheduledWord[] {
-  const learningCount = context.progress.filter((word) => word.state === 'learning').length
+  const learningCount = context.progress.filter(
+    (word) =>
+      word.state === 'learning' && context.entryByWord.has(normalizeWord(word.word))
+  ).length
   const availableSlots = Math.max(
     0,
     Math.min(options.questionCount - alreadySelected, options.capacity - learningCount)

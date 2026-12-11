@@ -15,6 +15,19 @@ import './level_loading.css'
 
 type Props = { onLogout: () => void; isLoggingOut: boolean }
 
+const loadingMotivations = [
+  'Pas à pas',
+  'Quel plaisir de vous voir pratiquer !',
+  'Les racines poussent !',
+  'Chaque mot compte',
+  'Vous avancez déjà',
+  'Une belle habitude prend forme',
+  'Continuez à votre rythme',
+  'Votre curiosité vous fait grandir',
+  'Natural Time',
+  'Bravo de prendre ce temps pour vous',
+]
+
 export function LevelQuestionnaireScreen({ onLogout, isLoggingOut }: Props) {
   const { unitId: rawUnitId, levelNumber: rawLevelNumber } = useParams()
   const unitId = Number(rawUnitId)
@@ -47,6 +60,9 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   const [mistakes, setMistakes] = useState<Question[]>([])
   const [interrupted, setInterrupted] = useState(false)
   const [minimumLoadingElapsed, setMinimumLoadingElapsed] = useState(false)
+  const [loadingMotivation] = useState(
+    () => loadingMotivations[Math.floor(Math.random() * loadingMotivations.length)],
+  )
   const [results, setResults] = useState<
     Array<{ questionId: string; word: string; correct: boolean }>
   >([])
@@ -55,7 +71,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   const isFinished = Boolean(level && questionIndex >= level.questions.length)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinimumLoadingElapsed(true), 1000)
+    const timer = window.setTimeout(() => setMinimumLoadingElapsed(true), 1300)
     return () => window.clearTimeout(timer)
   }, [unitId, levelNumber])
 
@@ -96,10 +112,8 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
 
   if (unitsQuery.isLoading || levelQuery.isLoading || !minimumLoadingElapsed) {
     return (
-      <PageShell
-        className="level-loading-page"
-        title="Chargement en cours"
-      >
+      <PageShell className="level-loading-page" title="Chargement en cours">
+        <h1 className="level-loading-title">{loadingMotivation}</h1>
         <section className="level-loading" aria-label="Chargement en cours">
           <div
             className="level-loading-card"

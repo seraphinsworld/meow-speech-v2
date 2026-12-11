@@ -26,7 +26,12 @@ export function buildLevelSession(
 }
 
 function parseScheduledWords(serializedWords: string): string[] {
-  const parsed: unknown = JSON.parse(serializedWords)
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(serializedWords)
+  } catch {
+    throw new InvalidStoredLevelRoundError()
+  }
   if (!Array.isArray(parsed) || !parsed.every((word) => typeof word === 'string')) {
     throw new InvalidStoredLevelRoundError()
   }

@@ -3,9 +3,11 @@ import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
 import { applyResults, scheduleWords } from '../../domain/units/vocabulary_scheduler.js'
-import { buildLevelSession } from '../../domain/units/level_session_factory.js'
 import {
-  ActiveLevelSessionError,
+  buildLevelSession,
+  InvalidStoredLevelRoundError,
+} from '../../domain/units/level_session_factory.js'
+import {
   InvalidLevelSubmissionError,
   LevelNotFoundError,
   type LevelCompletion,
@@ -24,6 +26,7 @@ import {
   markLevelRoundCompleted,
   pauseLevelRound,
   resumeLevelRound,
+  supersedeLevelRound,
   type StoredLevelRound,
 } from './level_round_store.js'
 import { loadUnitWordBank } from './unit_word_bank.js'
@@ -49,15 +52,19 @@ export class LucidLevelRepository implements LevelRepository {
       await assertLevelCanBePlayed(userId, unit, level, trx)
 
       const activeRound = await findActiveLevelRound(userId, unitId, trx)
-      if (activeRound && Number(activeRound.level) === level) {
-        return this.resumeRound(activeRound, unit, level, wordBank)
+      if (activeRound) {
+        const activeSession = await this.resumeRound(activeRound, unit, wordBank, trx)
+        if (Number(activeRound.level) === level && activeSession) return activeSession
+        if (activeSession) await pauseLevelRound(activeRound.id, trx)
       }
-      if (activeRound) await pauseLevelRound(activeRound.id, trx)
 
       const pausedRound = await findPausedLevelRound(userId, unitId, level, trx)
       if (pausedRound) {
-        await resumeLevelRound(pausedRound.id, trx)
-        return this.resumeRound(pausedRound, unit, level, wordBank)
+        const pausedSession = await this.resumeRound(pausedRound, unit, wordBank, trx)
+        if (pausedSession) {
+          await resumeLevelRound(pausedRound.id, trx)
+          return pausedSession
+        }
       }
 
       return this.startRound(userId, unit, level, wordBank, trx)
@@ -93,13 +100,16 @@ export class LucidLevelRepository implements LevelRepository {
   private async resumeRound(
     round: StoredLevelRound,
     unit: UnitDefinition,
-    requestedLevel: number,
-    wordBank: Awaited<ReturnType<typeof loadUnitWordBank>>
+    wordBank: Awaited<ReturnType<typeof loadUnitWordBank>>,
+    trx: TransactionClientContract
   ) {
-    if (Number(round.level) !== requestedLevel) {
-      throw new ActiveLevelSessionError(Number(round.level))
+    try {
+      return buildLevelSession(round, unit, wordBank)
+    } catch (error) {
+      if (!(error instanceof InvalidStoredLevelRoundError)) throw error
+      await supersedeLevelRound(round.id, trx)
+      return null
     }
-    return buildLevelSession(round, unit, wordBank)
   }
 
   private async startRound(

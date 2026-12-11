@@ -46,6 +46,14 @@ export async function pauseLevelRound(roundId: number, trx: TransactionClientCon
     .update({ state: 'paused' })
 }
 
+export async function supersedeLevelRound(roundId: number, trx: TransactionClientContract) {
+  await trx
+    .from('unit_round_sessions')
+    .where('id', roundId)
+    .whereIn('state', ['active', 'paused'])
+    .update({ state: 'superseded' })
+}
+
 export async function resumeLevelRound(roundId: number, trx: TransactionClientContract) {
   await trx
     .from('unit_round_sessions')
