@@ -7,10 +7,11 @@ import { useUserSettings } from '../../application/use_user_settings.ts'
 import { playKeyboardTap, playSuccessChime } from '../../infrastructure/audio/feedback_sounds.ts'
 import type { Question, QuestionAnswer } from '../../domain/models/question/question.ts'
 import { isLevelPlayable, isUnitActive } from '../../domain/models/units.ts'
-import { SessionState } from '../components/page_shell.tsx'
+import { PageShell, SessionState } from '../components/page_shell.tsx'
 import { LevelSummary } from '../components/questions/level_summary.tsx'
 import { correctionForQuestion } from '../components/questions/question_feedback.tsx'
 import { QuestionView } from '../components/questions/question_view.tsx'
+import './level_loading.css'
 
 type Props = { onLogout: () => void; isLoggingOut: boolean }
 
@@ -45,6 +46,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   const [revealedQuestion, setRevealedQuestion] = useState<Question | null>(null)
   const [mistakes, setMistakes] = useState<Question[]>([])
   const [interrupted, setInterrupted] = useState(false)
+  const [minimumLoadingElapsed, setMinimumLoadingElapsed] = useState(false)
   const [results, setResults] = useState<
     Array<{ questionId: string; word: string; correct: boolean }>
   >([])
@@ -53,7 +55,20 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   const isFinished = Boolean(level && questionIndex >= level.questions.length)
 
   useEffect(() => {
-    if (!question || !settings.autoPlayPronunciation) return
+    const timer = window.setTimeout(() => setMinimumLoadingElapsed(true), 1000)
+    return () => window.clearTimeout(timer)
+  }, [unitId, levelNumber])
+
+  useEffect(() => {
+    if (
+      !question ||
+      !settings.autoPlayPronunciation ||
+      !minimumLoadingElapsed ||
+      unitsQuery.isLoading ||
+      levelQuery.isLoading
+    ) {
+      return
+    }
     const audio = new Audio(question.pronunciationUrl)
     audio.volume = settings.pronunciationVolume
     void audio.play().catch(() => undefined)
@@ -63,6 +78,9 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
     question?.pronunciationUrl,
     settings.autoPlayPronunciation,
     settings.pronunciationVolume,
+    minimumLoadingElapsed,
+    unitsQuery.isLoading,
+    levelQuery.isLoading,
   ])
   const completion = useLevelCompletion({
     enabled: isFinished && !interrupted,
@@ -74,8 +92,41 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
 
   const unit = unitsQuery.units.find((candidate) => candidate.id === unitId)
 
-  if (unitsQuery.isLoading || levelQuery.isLoading) return <SessionState />
   if (unitsQuery.error || levelQuery.error) return <SessionState error />
+
+  if (unitsQuery.isLoading || levelQuery.isLoading || !minimumLoadingElapsed) {
+    return (
+      <PageShell
+        className="level-loading-page"
+        title="Chargement en cours"
+      >
+        <section className="level-loading" aria-label="Chargement en cours">
+          <div
+            className="level-loading-card"
+            role="status"
+            aria-label="Chargement en cours"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <div className="level-loading-emblem" aria-hidden="true">
+              <span className="level-loading-orbit" />
+              <svg viewBox="0 0 64 64" focusable="false">
+                <ellipse cx="17" cy="21" rx="5.5" ry="7" />
+                <ellipse cx="28" cy="15" rx="5.5" ry="7" />
+                <ellipse cx="40" cy="16" rx="5.5" ry="7" />
+                <ellipse cx="50" cy="24" rx="5.5" ry="7" />
+                <path d="M32 29c-4.8 0-7.5 4-10.5 7.3-3.1 3.4-5.5 6.8-4.2 10.1 1.2 3.1 5.2 3.6 9.2 2.2 3.5-1.2 5.8-1.3 9.1 0 4 1.5 8 .9 9.1-2.2 1.3-3.3-1.1-6.7-4.2-10.1C39.5 33 36.8 29 32 29Z" />
+              </svg>
+            </div>
+            <div className="level-loading-track" aria-hidden="true">
+              <span />
+            </div>
+            <span className="level-loading-caption">Chargement en cours</span>
+          </div>
+        </section>
+      </PageShell>
+    )
+  }
 
   if (!unit || !isUnitActive(unit)) return <Navigate to="/" replace />
   if (!isLevelPlayable(unit, levelNumber)) return <Navigate to="/" replace />
