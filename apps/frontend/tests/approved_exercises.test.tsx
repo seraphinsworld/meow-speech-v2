@@ -5,7 +5,10 @@ import { QuestionView } from '../src/ui/components/questions/question_view'
 import { MissingPhonemeQuestion } from '../src/domain/models/question/missing_phoneme_question'
 import { FindMistakeQuestion } from '../src/domain/models/question/find_mistake_question'
 import { WriteWholeQuestion } from '../src/domain/models/question/write_whole_question'
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 const base = {
   id: 'q1',
   promptWord: 'worker',
@@ -75,6 +78,13 @@ it('keeps multi-character tokens intact and supports curriculum-only phonemes', 
 })
 
 it('keeps the wrong answer visible and reuses the submit control to continue in automatic mode', async () => {
+  const play = vi.fn().mockResolvedValue(undefined)
+  const pause = vi.fn()
+  vi.stubGlobal('Audio', class {
+    volume = 1
+    play = play
+    pause = pause
+  })
   const onAnswer = vi.fn()
   const onContinue = vi.fn()
   const question = new WriteWholeQuestion({ ...base, type: 'write_whole', answerPhonemes: ['ɝ'] })
@@ -97,6 +107,12 @@ it('keeps the wrong answer visible and reuses the submit control to continue in 
   expect(screen.getByText('La bonne transcription était /ɝ/.')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Insérer ɚ' })).toBeNull()
   expect(screen.queryByRole('button', { name: /Valider/ })).toBeNull()
+  const replay = screen.getByRole('button', { name: 'Écouter worker' })
+  expect(replay.hasAttribute('disabled')).toBe(false)
+  await userEvent.click(replay)
+  await userEvent.click(replay)
+  expect(play).toHaveBeenCalledTimes(2)
+  expect(onContinue).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', { name: /Continuer/ }))
   expect(onContinue).toHaveBeenCalledTimes(1)
   expect(onAnswer).toHaveBeenCalledTimes(1)

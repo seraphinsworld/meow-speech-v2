@@ -1,0 +1,165 @@
+.app-page {
+  --ink: #f5eee3;
+  --muted: #bbb6c9;
+  --green: #e3cda4;
+  --sage: #e3cda41a;
+  --paper: #2b2e42;
+  --line: #e3cda42e;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    max(28px, env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+  color: var(--ink);
+  background: radial-gradient(ellipse at 85% 0%, #5b527e35, transparent 65%), #202333;
+  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+}
+body:has(.app-page) {
+  padding: 0;
+  background: #202333;
+}
+.page-content {
+  width: min(calc(100% - 40px), 880px);
+  margin: clamp(24px, 6dvh, 64px) auto;
+}
+.page-header,
+.app-page .topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  height: auto;
+  min-height: 72px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.page-header a,
+.app-page .text-button {
+  color: #e3cda4;
+  font-size: 13px;
+  text-decoration: none;
+}
+.app-page .topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.app-page .eyebrow {
+  color: #d3bb94;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+.page-heading {
+  margin-bottom: 28px;
+}
+.page-heading h1 {
+  margin: 12px 0;
+  color: #e8d8ef;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 600;
+  letter-spacing: -1.2px;
+  line-height: 1.15;
+}
+.page-heading p,
+.page-notice {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.page-notice {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 20px;
+  border-radius: 18px;
+}
+.app-page .primary-button,
+.app-page .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 14px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  line-height: 1.4;
+}
+.app-page .primary-button {
+  background: linear-gradient(145deg, #eee0c7, #d6bd94);
+  color: #2b2c3d;
+  border: 1px solid #f1dfbf;
+}
+.app-page .primary-button:hover:not(:disabled) {
+  background: #f1dfbf;
+}
+.app-page .secondary-button {
+  background: #ffffff06;
+  border: 1px solid #e3cda45c;
+  color: #e3cda4;
+}
+.app-page .secondary-button:hover {
+  background: #e3cda414;
+}
+.app-page :is(a, button, input):focus-visible {
+  outline: 3px solid #f5d69c;
+  outline-offset: 4px;
+}
+.app-page .units-state {
+  background: var(--paper);
+}
+.app-page .units-error,
+.app-page .form-error {
+  background: #de9b9912;
+  color: #f0b5b2;
+  border: 1px solid #de9b9940;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-page *,
+  .app-page *::before,
+  .app-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.app-page .topbar :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.page-header--minimal {
+  border-bottom: 0;
+  padding: 16px 20px 0;
+  min-height: 60px;
+}
+.page-header .page-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e3cda41f;
+  border-radius: 50%;
+  color: #e3cda4;
+  background: #ffffff02;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.page-header .page-back:hover {
+  border-color: #e3cda477;
+  background: #e3cda41a;
+}
+.page-back svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -23,7 +23,7 @@ export function AppHeader({ onLogout, isLoggingOut, backTo }: Props) {
       )}
       <nav className="topbar-actions" aria-label="Navigation du compte">
         <Link className="text-button" to="/vocabulary">
-          My Vocabulary
+          Vocabulaire
         </Link>
         <Link className="text-button" to="/settings">
           Paramètres

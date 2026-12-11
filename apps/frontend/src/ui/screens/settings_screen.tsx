@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PageShell } from '../components/page_shell'
 import { Link } from 'react-router'
 import { useUserSettings } from '../../application/use_user_settings.ts'
 import { defaultUserSettings } from '../../domain/models/user_settings.ts'
@@ -12,10 +13,11 @@ export function SettingsScreen({ onLogout, isLoggingOut }: Props) {
   useEffect(() => setDraft(settings), [settings])
   if (isLoading || error)
     return (
-      <main className="units-state" role={error ? 'alert' : 'status'}>
-        <Link to="/">Retour</Link>
-        <p>{error ? 'Impossible de charger tes paramètres.' : 'Chargement de tes paramètres…'}</p>
-      </main>
+      <PageShell title="Tes paramètres">
+        <p className="page-notice" role={error ? 'alert' : 'status'}>
+          {error ? 'Impossible de charger tes paramètres.' : 'Chargement de tes paramètres…'}
+        </p>
+      </PageShell>
     )
   return (
     <>

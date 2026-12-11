@@ -19,7 +19,7 @@ function AppContent() {
 
   if (auth.isLoading) {
     return (
-      <div className="loading-screen">
+      <div className="app-page loading-screen">
         <span className="brand-mark" aria-label="Chargement">
           ✳
         </span>

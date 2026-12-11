@@ -43,3 +43,10 @@ answer, and `onContinue` changes the existing submit control to Continue (also i
 automatic mode). Inputs remain disabled, but Continue remains enabled. Transcription
 and missing-phoneme exercises reuse PhonemeSlots' incorrect state; error detection
 marks the selected answer incorrect. Do not reintroduce a fixed correction overlay.
+
+Companion pages (session summary, vocabulary, authentication, and loading/error
+states) share `ui/components/page_shell.tsx` and its scoped night/gold palette.
+The shell owns safe-area insets and scrolls naturally on short screens. Keep
+summary and review styles beside LevelSummary, rather than in exercise CSS.
+Summary navigation waits for save success; interrupted sessions may restart but
+must not claim saved progress or offer a next-level action.

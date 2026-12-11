@@ -1,0 +1,55 @@
+/* Auth uses the same palette as companion pages while keeping its responsive form. */
+.app-page.auth-layout {
+  --app-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
+.app-page .auth-story {
+  background: radial-gradient(ellipse at 30% 30%, #5b527e55, transparent 70%), #242739;
+}
+.app-page .brand {
+  color: #e8d8ef;
+}
+.app-page .brand-mark,
+.app-page .story-copy h1 em {
+  color: #e3cda4;
+}
+.app-page .story-copy h1 {
+  color: #e8d8ef;
+}
+.app-page .story-copy p,
+.app-page .auth-form-wrap label {
+  color: var(--muted);
+}
+.app-page .story-decoration {
+  color: #c9b5d5;
+  opacity: 0.35;
+}
+.app-page .story-decoration span:last-child {
+  color: #e3cda4;
+}
+.app-page .auth-form-wrap h2 {
+  color: #e8d8ef;
+  font-weight: 600;
+}
+.app-page .auth-form-wrap input {
+  background: #ffffff06;
+  color: var(--ink);
+  border-color: #e3cda438;
+  border-radius: 12px;
+}
+.app-page .auth-form-wrap input:focus {
+  border-color: #e3cda4;
+  box-shadow: 0 0 0 3px #e3cda41a;
+}
+.app-page .switch-auth button {
+  color: #e3cda4;
+  min-height: 44px;
+}
+.app-page .panel-footer {
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .app-page .story-decoration {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 import type { User } from '../../domain/models/user.ts'
 import { useVocabulary } from '../../application/use_vocabulary.ts'
+import { PageShell } from '../components/page_shell.tsx'
 import { AppHeader } from '../components/app_header.tsx'
 
 type Props = { user: User; onLogout: () => void; isLoggingOut: boolean }
@@ -8,23 +9,26 @@ export function VocabularyScreen({ user, onLogout, isLoggingOut }: Props) {
   const { units, isLoading, error } = useVocabulary()
 
   return (
-    <main className="account-layout vocabulary-layout">
-      <AppHeader
-        onLogout={onLogout}
-        isLoggingOut={isLoggingOut}
-        backTo={{ to: '/', label: 'Unités' }}
-      />
-      <section className="vocabulary-section" aria-labelledby="vocabulary-heading">
+    <PageShell
+      title="Mon vocabulaire"
+      eyebrow="UN SON À LA FOIS"
+      description="Les mots que tu apprends et ceux que tu connais déjà."
+      className="vocabulary-layout"
+      header={
+        <AppHeader
+          onLogout={onLogout}
+          isLoggingOut={isLoggingOut}
+          backTo={{ to: '/', label: 'Parcours' }}
+        />
+      }
+    >
+      <section className="vocabulary-section" aria-label="Ton vocabulaire">
         <div className="vocabulary-player">
           <span className="vocabulary-avatar" aria-hidden="true">
             {user.initials || 'M'}
           </span>
           <span>{user.fullName || user.email}</span>
         </div>
-        <span className="eyebrow">TON VOCABULAIRE</span>
-        <h1 id="vocabulary-heading">My Vocabulary</h1>
-        <p className="muted">Les mots que tu apprends et ceux que tu connais déjà.</p>
-
         {isLoading && (
           <p className="units-state" role="status">
             Chargement du vocabulaire…
@@ -43,7 +47,7 @@ export function VocabularyScreen({ user, onLogout, isLoggingOut }: Props) {
                   <span className="vocabulary-lock" aria-hidden="true">
                     ✦
                   </span>
-                  <h2>Unit secrète</h2>
+                  <h2>Unité secrète</h2>
                   <p>Termine un niveau dans l’unité précédente pour la découvrir.</p>
                 </article>
               ) : (
@@ -52,12 +56,12 @@ export function VocabularyScreen({ user, onLogout, isLoggingOut }: Props) {
                   <h2>{unit.title}</h2>
                   <p className="vocabulary-phonemes">{unit.activePhonemes.join(' · ')}</p>
                   <VocabularyGroup
-                    title="Known words"
+                    title="Mots connus"
                     words={unit.knownWords}
                     empty="Aucun mot connu pour le moment."
                   />
                   <VocabularyGroup
-                    title="Learning words"
+                    title="En cours d’apprentissage"
                     words={unit.learningWords}
                     empty="Aucun mot en cours d’apprentissage pour le moment."
                   />
@@ -67,7 +71,7 @@ export function VocabularyScreen({ user, onLogout, isLoggingOut }: Props) {
           </div>
         )}
       </section>
-    </main>
+    </PageShell>
   )
 }
 

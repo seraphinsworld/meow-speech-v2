@@ -85,7 +85,6 @@ export function TranscriptionExercise({
               className="te-audio"
               type="button"
               onClick={onPlayAudio}
-              disabled={disabled}
               aria-label={`Écouter ${word}`}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -7,7 +7,7 @@ import { useUserSettings } from '../../application/use_user_settings.ts'
 import { playKeyboardTap, playSuccessChime } from '../../infrastructure/audio/feedback_sounds.ts'
 import type { Question, QuestionAnswer } from '../../domain/models/question/question.ts'
 import { isLevelPlayable, isUnitActive } from '../../domain/models/units.ts'
-import { AppHeader } from '../components/app_header.tsx'
+import { SessionState } from '../components/page_shell.tsx'
 import { LevelSummary } from '../components/questions/level_summary.tsx'
 import { correctionForQuestion } from '../components/questions/question_feedback.tsx'
 import { QuestionView } from '../components/questions/question_view.tsx'
@@ -36,7 +36,7 @@ export function LevelQuestionnaireScreen({ onLogout, isLoggingOut }: Props) {
 
 type RunProps = Props & { unitId: number; levelNumber: number }
 
-export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLoggingOut }: RunProps) {
+export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   const navigate = useNavigate()
   const unitsQuery = useUnits()
   const levelQuery = useLevel(unitId, levelNumber)
@@ -77,39 +77,8 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
     (candidate) => candidate.id === unitId + 1 && isUnitActive(candidate)
   )
 
-  if (unitsQuery.isLoading || levelQuery.isLoading) {
-    return (
-      <main className="account-layout">
-        <AppHeader
-          onLogout={onLogout}
-          isLoggingOut={isLoggingOut}
-          backTo={{ to: '/', label: 'Retour au parcours' }}
-        />
-        <section className="levels-section">
-          <p className="units-state" role="status">
-            Chargement du questionnaire…
-          </p>
-        </section>
-      </main>
-    )
-  }
-
-  if (unitsQuery.error || levelQuery.error) {
-    return (
-      <main className="account-layout">
-        <AppHeader
-          onLogout={onLogout}
-          isLoggingOut={isLoggingOut}
-          backTo={{ to: '/', label: 'Retour au parcours' }}
-        />
-        <section className="levels-section">
-          <p className="units-state units-error" role="alert">
-            Impossible de charger le questionnaire.
-          </p>
-        </section>
-      </main>
-    )
-  }
+  if (unitsQuery.isLoading || levelQuery.isLoading) return <SessionState />
+  if (unitsQuery.error || levelQuery.error) return <SessionState error />
 
   if (!unit || !isUnitActive(unit)) return <Navigate to="/" replace />
   if (!isLevelPlayable(unit, levelNumber)) return <Navigate to="/" replace />
@@ -120,8 +89,6 @@ export function LevelQuestionnaireRun({ unitId, levelNumber, onLogout, isLogging
     return (
       <LevelSummary
         unitId={unitId}
-        levelNumber={levelNumber}
-        nextLevelNumber={null}
         nextUnit={nextUnit ? { id: nextUnit.id, title: nextUnit.title } : null}
         questionCount={level.questions.length}
         attemptedQuestionCount={results.length}

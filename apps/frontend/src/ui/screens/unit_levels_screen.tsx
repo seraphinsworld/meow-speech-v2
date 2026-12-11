@@ -1,3 +1,4 @@
+import { SessionState } from '../components/page_shell'
 import { useMemo } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import {
@@ -32,15 +33,7 @@ export function UnitLevelsScreen(_props: Props) {
         : [],
     [unit]
   )
-  if (isLoading || error)
-    return (
-      <main className="units-state">
-        <Link to="/">Retour aux unités</Link>
-        <p role={error ? 'alert' : 'status'}>
-          {error ? 'Impossible de charger les niveaux.' : 'Chargement des niveaux…'}
-        </p>
-      </main>
-    )
+  if (isLoading || error) return <SessionState error={Boolean(error)} />
   if (!unit || !isUnitActive(unit)) return <Navigate to="/" replace />
   return (
     <main className="home-screen">

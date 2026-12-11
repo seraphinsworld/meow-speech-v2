@@ -1,3 +1,5 @@
+import { PageShell } from '../components/page_shell'
+import { Link } from 'react-router'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import type { User } from '../../domain/models/user.ts'
@@ -28,17 +30,23 @@ export function AccountScreen({ user }: Props) {
   }, [units])
   if (isLoading || error || !units.length)
     return (
-      <main className="units-state">
-        <h1>Bonjour{user.fullName ? `, ${user.fullName}` : ''} !</h1>
-        <p role={error ? 'alert' : 'status'}>
+      <PageShell
+        title={`Bonjour${user.fullName ? `, ${user.fullName}` : ''} !`}
+        eyebrow="TON PARCOURS"
+        header={
+          <header className="page-header">
+            <Link to="/settings">Paramètres</Link>
+          </header>
+        }
+      >
+        <p className="page-notice" role={error ? 'alert' : 'status'}>
           {isLoading
             ? 'Chargement des unités…'
             : error
               ? 'Impossible de charger les unités.'
               : 'Aucune unité disponible pour le moment.'}
         </p>
-        <a href="/settings">Paramètres</a>
-      </main>
+      </PageShell>
     )
   return (
     <HomeScreen

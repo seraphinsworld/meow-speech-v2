@@ -1,23 +1,13 @@
 .vocabulary-section {
-  width: min(calc(100% - 40px), 1040px);
-  margin: 54px auto 90px;
-}
-
-.vocabulary-section > h1 {
-  margin: 10px 0 0;
-  font-size: clamp(36px, 5vw, 52px);
-  letter-spacing: -2px;
-}
-
-.vocabulary-section > .muted {
-  margin: 10px 0 34px;
+  width: 100%;
+  margin: 0;
 }
 
 .vocabulary-player {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
   color: var(--green);
   font-size: 13px;
   font-weight: 650;
@@ -44,9 +34,10 @@
 
 .vocabulary-unit {
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 22px;
   padding: 24px clamp(18px, 4vw, 32px);
-  background: var(--paper);
+  background: linear-gradient(145deg, #34354cbb, #282b3de8);
+  box-shadow: 0 10px 32px #10121e22;
 }
 
 .vocabulary-unit h2 {
@@ -75,8 +66,8 @@
 .vocabulary-word-list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 22px;
+  justify-content: flex-start;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -85,15 +76,16 @@
 .vocabulary-word-list li {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 7px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: #ffffff04;
   color: var(--ink);
   font-size: 15px;
-}
-
-.vocabulary-word-list li + li::before {
-  content: '·';
-  margin-right: 7px;
-  color: #a8aea3;
 }
 
 .vocabulary-word-list small {
@@ -113,8 +105,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f1f0eb;
-  color: #999d92;
+  background: #ffffff03;
+  color: var(--muted);
+  border-style: dashed;
+  box-shadow: none;
   text-align: center;
 }
 
@@ -128,25 +122,6 @@
 }
 
 .vocabulary-lock {
-  color: #c4c7bd;
+  color: #d3bb94;
   font-size: 20px;
-}
-
-@media (max-width: 560px) {
-  .vocabulary-section {
-    margin-top: 38px;
-  }
-
-  .vocabulary-player {
-    margin-bottom: 28px;
-  }
-
-  .vocabulary-word-list {
-    justify-content: flex-start;
-    gap: 11px 13px;
-  }
-
-  .vocabulary-word-list li + li::before {
-    margin-right: 2px;
-  }
 }

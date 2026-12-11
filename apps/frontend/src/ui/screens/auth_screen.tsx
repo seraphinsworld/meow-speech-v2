@@ -34,7 +34,7 @@ export function AuthScreen({ onLogin, onSignup, isBusy, error }: Props) {
   }
 
   return (
-    <main className="auth-layout">
+    <main className="app-page auth-layout">
       <section className="auth-story" aria-label="Présentation de Meow Speech">
         <a className="brand" href="/" aria-label="Meow Speech, accueil">
           <span className="brand-mark" aria-hidden="true">
@@ -136,7 +136,7 @@ export function AuthScreen({ onLogin, onSignup, isBusy, error }: Props) {
             </button>
           </p>
         </div>
-        <span className="panel-footer">Meow Speech · Nouvelle base de l’application</span>
+        <span className="panel-footer">Meow Speech · Un son à la fois</span>
       </section>
     </main>
   )

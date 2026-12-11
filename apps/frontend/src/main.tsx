@@ -16,6 +16,7 @@ import './ui/styles.css'
 import './ui/questionnaire.css'
 import './ui/integration.css'
 import './ui/vocabulary.css'
+import './ui/auth.css'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15_000 } },

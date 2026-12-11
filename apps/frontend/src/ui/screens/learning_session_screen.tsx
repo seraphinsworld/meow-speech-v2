@@ -1,3 +1,4 @@
+import { SessionState } from '../components/page_shell'
 import { useState } from 'react'
 import { Navigate, useLocation, useParams } from 'react-router'
 import { useUnits } from '../../application/use_units'
@@ -9,14 +10,8 @@ export function LearningSessionScreen(props: Props) {
   const { unitId } = useParams()
   const location = useLocation()
   const { units, isLoading, error } = useUnits()
-  if (isLoading) return <p role="status">Chargement de la session…</p>
-  if (error)
-    return (
-      <main>
-        <a href="/">Retour au parcours</a>
-        <p role="alert">Impossible de charger la session.</p>
-      </main>
-    )
+  if (isLoading) return <SessionState />
+  if (error) return <SessionState error />
   const unit = units.find((unit) => unit.id === Number(unitId))
   if (!unit?.isActive) return <Navigate to="/" replace />
   return (
