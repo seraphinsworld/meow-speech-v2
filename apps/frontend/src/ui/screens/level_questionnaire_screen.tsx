@@ -81,6 +81,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
 
   useEffect(() => {
     if (
+      interrupted ||
       !audioUrl ||
       !settings.autoPlayPronunciation ||
       !minimumLoadingElapsed ||
@@ -95,6 +96,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
     return () => audio.pause()
   }, [
     question?.id,
+    interrupted,
     audioUrl,
     settings.autoPlayPronunciation,
     settings.pronunciationVolume,
@@ -192,6 +194,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
 
   function continueAfterCorrection() {
     setRevealedQuestion(null)
+    if (interrupted) return
     setQuestionIndex((current) => current + 1)
   }
 

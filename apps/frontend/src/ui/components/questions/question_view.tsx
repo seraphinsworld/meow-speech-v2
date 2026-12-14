@@ -61,12 +61,13 @@ export function QuestionView({
     disabled,
     feedback,
     onContinue,
-    onPlayAudio: pronunciationUrl ? () => {
+    onPlayAudio: () => {
+      if (!pronunciationUrl) return
       audio.current?.pause()
       audio.current = new Audio(pronunciationUrl)
       audio.current.volume = pronunciationVolume
       void audio.current.play().catch(() => undefined)
-    } : undefined,
+    },
   }
   switch (question.type) {
     case 'write_whole':
