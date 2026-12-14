@@ -1,4 +1,9 @@
-export type PronunciationVoice = 'en-US' | 'en-GB'
+const pronunciationVoices = ['en-US', 'en-GB', 'us-m', 'gb-f'] as const
+export type PronunciationVoice = (typeof pronunciationVoices)[number]
+
+export function isPronunciationVoice(value: unknown): value is PronunciationVoice {
+  return pronunciationVoices.some((voice) => voice === value)
+}
 
 export type UserSettings = {
   pronunciationVoice: PronunciationVoice

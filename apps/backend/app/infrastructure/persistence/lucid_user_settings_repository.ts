@@ -1,7 +1,11 @@
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import type { UserSettingsRepository } from '../../domain/settings/user_settings_repository.js'
-import { defaultUserSettings, type UserSettings } from '../../domain/settings/user_settings.js'
+import {
+  defaultUserSettings,
+  isPronunciationVoice,
+  type UserSettings,
+} from '../../domain/settings/user_settings.js'
 
 type UserSettingsRow = {
   pronunciation_voice: string
@@ -33,7 +37,9 @@ export class LucidUserSettingsRepository implements UserSettingsRepository {
 
 function mapStoredSettings(row: UserSettingsRow): UserSettings {
   return {
-    pronunciationVoice: row.pronunciation_voice === 'en-GB' ? 'en-GB' : 'en-US',
+    pronunciationVoice: isPronunciationVoice(row.pronunciation_voice)
+      ? row.pronunciation_voice
+      : defaultUserSettings.pronunciationVoice,
     autoValidate: Boolean(row.auto_validate),
     autoPlayPronunciation: Boolean(row.auto_play_pronunciation),
     soundEffectsEnabled: Boolean(row.sound_effects_enabled),

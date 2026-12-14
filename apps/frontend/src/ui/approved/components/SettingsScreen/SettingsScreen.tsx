@@ -23,6 +23,17 @@ export interface SettingsScreenProps {
   saving?: boolean;
 }
 
+const voiceGroups = [
+  { accent: "Américain", voices: [
+    { id: "en-US", name: "Samantha", label: "Voix féminine" },
+    { id: "us-m", name: "Reed", label: "Voix masculine" },
+  ] },
+  { accent: "Britannique", voices: [
+    { id: "gb-f", name: "Flo", label: "Voix féminine" },
+    { id: "en-GB", name: "Daniel", label: "Voix masculine" },
+  ] },
+] as const;
+
 /** Controlled settings form. Storage and navigation belong to the application. */
 export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoice, backHref, saved = false, saving = false }: SettingsScreenProps) {
   function update<K extends keyof SettingsValues>(key: K, value: SettingsValues[K]) {
@@ -98,20 +109,36 @@ export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoi
               </label>
             </div>
 
-            <div className="settings-voice">
-              <label>
-                Accent et voix
-                <select
-                  value={settings.pronunciationVoice}
-                  onChange={(event) => update("pronunciationVoice", event.currentTarget.value === "en-GB" ? "en-GB" : "en-US")}
-                >
-                  <option value="en-US">Américain · Samantha</option>
-                  <option value="en-GB">Britannique · Daniel</option>
-                </select>
-              </label>
-              <button type="button" onClick={onPreviewVoice}>Écouter un exemple</button>
-              <p>La voix change, mais les transcriptions attendues restent celles du parcours.</p>
-            </div>
+            <fieldset className="settings-voice">
+              <legend>Accent et voix</legend>
+              <p className="settings-voice-description">Choisis la voix que tu entendras pendant les exercices.</p>
+              {voiceGroups.map(({ accent, voices }) => (
+                <div className="settings-voice-group" key={accent}>
+                  <h3>{accent}</h3>
+                  <div className="settings-voice-grid">
+                    {voices.map(({ id, name, label }) => (
+                      <label className="settings-voice-choice" key={id}>
+                        <input
+                          type="radio"
+                          name="pronunciation-voice"
+                          value={id}
+                          checked={settings.pronunciationVoice === id}
+                          onChange={() => update("pronunciationVoice", id)}
+                        />
+                        <span className="settings-voice-card">
+                          <span><strong>{name}</strong><small>{label}</small></span>
+                          <span className="settings-voice-check" aria-hidden="true">✓</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <button className="settings-voice-preview" type="button" onClick={onPreviewVoice}>
+                <span aria-hidden="true">▶</span> Écouter la voix choisie
+              </button>
+              <p className="settings-voice-description">L’accent de l’audio change, pas les transcriptions attendues.</p>
+            </fieldset>
 
             <label className="settings-volume">
               <span className="settings-volume-label">

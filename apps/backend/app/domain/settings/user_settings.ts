@@ -1,4 +1,9 @@
-export type PronunciationVoice = 'en-US' | 'en-GB'
+const pronunciationVoices = ['en-US', 'en-GB', 'us-m', 'gb-f'] as const
+export type PronunciationVoice = (typeof pronunciationVoices)[number]
+
+export function isPronunciationVoice(value: unknown): value is PronunciationVoice {
+  return pronunciationVoices.some((voice) => voice === value)
+}
 
 export type UserSettings = {
   pronunciationVoice: PronunciationVoice
@@ -25,8 +30,7 @@ export function isUserSettings(
   const settings = value as Record<string, unknown>
   return (
     (settings.pronunciationVoice === undefined ||
-      settings.pronunciationVoice === 'en-US' ||
-      settings.pronunciationVoice === 'en-GB') &&
+      isPronunciationVoice(settings.pronunciationVoice)) &&
     typeof settings.autoValidate === 'boolean' &&
     typeof settings.autoPlayPronunciation === 'boolean' &&
     typeof settings.soundEffectsEnabled === 'boolean' &&

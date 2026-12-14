@@ -8,7 +8,12 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / 'apps/frontend/public/pronunciations'
-VOICES = {'en-US': 'Samantha', 'en-GB': 'Daniel'}
+VOICES = {
+    'en-US': 'Samantha',
+    'en-GB': 'Daniel',
+    'us-m': 'Reed (Anglais (É.-U.))',
+    'gb-f': 'Flo (Anglais (R.-U.))',
+}
 
 
 def generate(job):
@@ -41,4 +46,4 @@ if __name__ == '__main__':
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for i, _ in enumerate(pool.map(generate, [(locale, word) for locale in VOICES for word in sorted(words)]), 1):
             if i % 100 == 0:
-                print(f'{i}/{len(words)*2}', flush=True)
+                print(f'{i}/{len(words)*len(VOICES)}', flush=True)
