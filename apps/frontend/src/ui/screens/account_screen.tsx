@@ -1,3 +1,4 @@
+import { PracticeCalendar } from '../components/practice_calendar'
 import { PageShell } from '../components/page_shell'
 import { Link } from 'react-router'
 import { useMemo } from 'react'
@@ -54,7 +55,8 @@ export function AccountScreen({ user }: Props) {
     <HomeScreen
       levels={levels}
       title="Ton parcours"
-      settingsHref="/settings"
+      settingsHref="/settings?calendrier=1"
+      activityBadge={<PracticeCalendar userId={user.id} variant="badge" />}
       onSelectLevel={(entry) => navigate(`/levels/${entry.unitId ?? entry.level}/session`)}
     />
   )

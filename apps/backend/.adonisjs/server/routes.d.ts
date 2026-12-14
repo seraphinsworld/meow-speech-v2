@@ -7,9 +7,15 @@ export type ScannedRoutes = {
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'profile.profile.activity': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
     'profile.user_settings.show': { paramsTuple?: []; params?: {} }
     'profile.user_settings.update': { paramsTuple?: []; params?: {} }
+    'students.index': { paramsTuple?: []; params?: {} }
+    'students.store': { paramsTuple?: []; params?: {} }
+    'students.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'students.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'students.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'units.index': { paramsTuple?: []; params?: {} }
     'units.vocabulary': { paramsTuple?: []; params?: {} }
     'levels.show': { paramsTuple: [ParamValue,ParamValue]; params: {'unitId': ParamValue,'level': ParamValue} }
@@ -17,14 +23,20 @@ export type ScannedRoutes = {
   }
   GET: {
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'profile.profile.activity': { paramsTuple?: []; params?: {} }
     'profile.user_settings.show': { paramsTuple?: []; params?: {} }
+    'students.index': { paramsTuple?: []; params?: {} }
+    'students.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'units.index': { paramsTuple?: []; params?: {} }
     'units.vocabulary': { paramsTuple?: []; params?: {} }
     'levels.show': { paramsTuple: [ParamValue,ParamValue]; params: {'unitId': ParamValue,'level': ParamValue} }
   }
   HEAD: {
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'profile.profile.activity': { paramsTuple?: []; params?: {} }
     'profile.user_settings.show': { paramsTuple?: []; params?: {} }
+    'students.index': { paramsTuple?: []; params?: {} }
+    'students.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'units.index': { paramsTuple?: []; params?: {} }
     'units.vocabulary': { paramsTuple?: []; params?: {} }
     'levels.show': { paramsTuple: [ParamValue,ParamValue]; params: {'unitId': ParamValue,'level': ParamValue} }
@@ -33,10 +45,15 @@ export type ScannedRoutes = {
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
+    'students.store': { paramsTuple?: []; params?: {} }
     'levels.complete': { paramsTuple: [ParamValue,ParamValue]; params: {'unitId': ParamValue,'level': ParamValue} }
   }
   PUT: {
     'profile.user_settings.update': { paramsTuple?: []; params?: {} }
+    'students.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  DELETE: {
+    'students.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

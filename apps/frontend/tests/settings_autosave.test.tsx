@@ -10,11 +10,12 @@ vi.mock('../src/application/use_user_settings.ts', () => ({
   useUserSettings: () => ({ settings: defaultUserSettings, save }),
 }))
 
+vi.mock("../src/ui/components/practice_calendar", () => ({ PracticeCalendar: () => null }))
 beforeEach(() => save.mockReset())
 afterEach(cleanup)
 
 function openSettings() {
-  render(<MemoryRouter><SettingsScreen onLogout={() => {}} isLoggingOut={false} /></MemoryRouter>)
+  render(<MemoryRouter><SettingsScreen userId={1} onLogout={() => {}} isLoggingOut={false} /></MemoryRouter>)
   return userEvent.setup()
 }
 

@@ -33,6 +33,7 @@ router
     router
       .group(() => {
         router.get('profile', [controllers.Profile, 'show'])
+        router.get('activity', [controllers.Profile, 'activity'])
         router.post('logout', [controllers.AccessTokens, 'destroy'])
         router.get('settings', [UserSettingsController, 'show'])
         router.put('settings', [UserSettingsController, 'update'])

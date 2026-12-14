@@ -27,6 +27,7 @@ export function useLevelCompletion({ enabled, unitId, levelNumber, sessionId, re
       await getLevelRepository().completeLevel(unitId, levelNumber, sessionId, results)
       setStatus('saved')
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['practice-activity'] }).catch(() => undefined),
         queryClient.invalidateQueries({ queryKey: ['units'] }).catch(() => undefined),
         queryClient.invalidateQueries({ queryKey: ['vocabulary'] }).catch(() => undefined),
       ])

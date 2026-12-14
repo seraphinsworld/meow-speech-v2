@@ -58,6 +58,7 @@ function AppContent() {
           path="/settings"
           element={
             <SettingsScreen
+              userId={auth.user.id}
               isAdmin={auth.user.isAdmin}
               onLogout={() => void auth.logout.mutateAsync().catch(() => undefined)}
               isLoggingOut={auth.logout.isPending}

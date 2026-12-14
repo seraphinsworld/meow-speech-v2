@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { PronunciationVoice } from "../../../../domain/models/user_settings";
 import "./SettingsScreen.scss";
 
@@ -18,6 +18,7 @@ export interface SettingsScreenProps {
   onRetry?: () => void;
   onPreviewVoice: () => void;
   backHref: string;
+  activity?: ReactNode;
   saveStatus?: "idle" | "saving" | "saved" | "error";
 }
 
@@ -32,7 +33,7 @@ const voiceGroups = [
 ] as const;
 
 /** Controlled settings form. Storage and navigation belong to the application. */
-export function SettingsScreen({ value: settings, onChange, onRetry, onPreviewVoice, backHref, saveStatus = "idle" }: SettingsScreenProps) {
+export function SettingsScreen({ value: settings, onChange, onRetry, onPreviewVoice, backHref, activity, saveStatus = "idle" }: SettingsScreenProps) {
   function update<K extends keyof SettingsValues>(key: K, value: SettingsValues[K]) {
     onChange({ ...settings, [key]: value });
   }
@@ -51,6 +52,7 @@ export function SettingsScreen({ value: settings, onChange, onRetry, onPreviewVo
         </header>
 
         <div className="settings-form">
+          {activity}
           <section className="settings-panel" aria-labelledby="settings-answer-title">
             <header className="settings-panel-heading">
               <span className="settings-index">01</span>

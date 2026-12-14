@@ -1,3 +1,4 @@
+import { PracticeCalendar } from '../components/practice_calendar'
 import { useEffect, useRef, useState } from 'react'
 import { PageShell } from '../components/page_shell'
 import { Link } from 'react-router'
@@ -6,8 +7,8 @@ import { type UserSettings } from '../../domain/models/user_settings.ts'
 import { pronunciationPreviewUrl } from '../../infrastructure/audio/pronunciation_audio'
 import { SettingsScreen as ApprovedSettings } from '../approved'
 
-type Props = { isAdmin?: boolean; onLogout: () => void; isLoggingOut: boolean }
-export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
+type Props = { userId: number; isAdmin?: boolean; onLogout: () => void; isLoggingOut: boolean }
+export function SettingsScreen({ userId, isAdmin, onLogout, isLoggingOut }: Props) {
   const { settings, isLoading, error, save } = useUserSettings()
   const [draft, setDraft] = useState<UserSettings | null>(null)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -53,6 +54,7 @@ export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
   return (
     <>
       <ApprovedSettings
+        activity={<PracticeCalendar userId={userId} />}
         backHref="/"
         saveStatus={saveStatus}
         onRetry={() => void persist(visibleSettings)}

@@ -13,6 +13,7 @@ export interface ApiDefinition {
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']
+      activity: typeof routes['profile.profile.activity']
     }
     accessTokens: {
       destroy: typeof routes['profile.access_tokens.destroy']
@@ -21,6 +22,13 @@ export interface ApiDefinition {
       show: typeof routes['profile.user_settings.show']
       update: typeof routes['profile.user_settings.update']
     }
+  }
+  students: {
+    index: typeof routes['students.index']
+    store: typeof routes['students.store']
+    destroy: typeof routes['students.destroy']
+    show: typeof routes['students.show']
+    update: typeof routes['students.update']
   }
   units: {
     index: typeof routes['units.index']

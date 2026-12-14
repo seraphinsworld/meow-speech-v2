@@ -105,7 +105,7 @@ test('real sessions unlock at three and duplicate submissions never add progress
         unitId,
         15,
         review.sessionId,
-        review.questions.map((q) => ({ questionId: q.id, word: q.vocabularyWord, correct: false }))
+        review.questions.slice(0, 3).map((q) => ({ questionId: q.id, word: q.vocabularyWord, correct: false }))
       )
     ).levelsCompleted,
     15
