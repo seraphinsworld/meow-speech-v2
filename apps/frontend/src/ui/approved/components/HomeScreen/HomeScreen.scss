@@ -76,6 +76,9 @@
   background-size: 100% 720px;
   background-repeat: repeat-y;
 }
+.home-screen .lm-list {
+  padding-bottom: max(64px, calc(48px + env(safe-area-inset-bottom)));
+}
 @container app (max-width: 390px) { .home-header { padding-inline: 17px; } }
 @media (max-height: 690px) { .home-header { padding-bottom: 8px; } }
 @media (prefers-reduced-motion: reduce) { .home-settings { transition: none; } }
