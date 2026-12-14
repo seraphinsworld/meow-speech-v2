@@ -4,7 +4,7 @@ import { LearningSessionScreen, LegacySessionRedirect } from './screens/learning
 import { SettingsScreen } from './screens/settings_screen.tsx'
 import { VocabularyScreen } from './screens/vocabulary_screen.tsx'
 import { useAuth } from '../application/use_auth'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 
 export function App() {
   return (
@@ -16,6 +16,7 @@ export function App() {
 
 function AppContent() {
   const auth = useAuth()
+  const { pathname } = useLocation()
 
   if (auth.isLoading) {
     return (
@@ -79,6 +80,7 @@ function AppContent() {
 
   return (
     <AuthScreen
+      registering={/^\/signup\/?$/.test(pathname)}
       onLogin={(credentials) => auth.login.mutateAsync(credentials)}
       onSignup={(details) => auth.signup.mutateAsync(details)}
       isBusy={auth.login.isPending || auth.signup.isPending}

@@ -2,14 +2,14 @@ import { useState, type FormEvent } from 'react'
 import type { LoginCredentials, SignupDetails } from '../../domain/models/user.ts'
 
 type Props = {
+  registering: boolean
   onLogin: (credentials: LoginCredentials) => Promise<unknown>
   onSignup: (details: SignupDetails) => Promise<unknown>
   isBusy: boolean
   error: string | null
 }
 
-export function AuthScreen({ onLogin, onSignup, isBusy, error }: Props) {
-  const [registering, setRegistering] = useState(false)
+export function AuthScreen({ registering, onLogin, onSignup, isBusy, error }: Props) {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -37,9 +37,6 @@ export function AuthScreen({ onLogin, onSignup, isBusy, error }: Props) {
     <main className="app-page auth-layout">
       <section className="auth-story" aria-label="Présentation de Meow Speech">
         <a className="brand" href="/" aria-label="Meow Speech, accueil">
-          <span className="brand-mark" aria-hidden="true">
-            ✳
-          </span>
           <span>meow speech</span>
         </a>
         <div className="story-copy">
@@ -54,7 +51,6 @@ export function AuthScreen({ onLogin, onSignup, isBusy, error }: Props) {
         <div className="story-decoration" aria-hidden="true">
           <span>m</span>
           <span>əʊ</span>
-          <span>✳</span>
         </div>
       </section>
 
@@ -125,16 +121,6 @@ export function AuthScreen({ onLogin, onSignup, isBusy, error }: Props) {
             </button>
           </form>
 
-          <p className="switch-auth">
-            {registering ? 'Tu as déjà un compte ?' : 'Pas encore de compte ?'}{' '}
-            <button
-              type="button"
-              onClick={() => setRegistering((value) => !value)}
-              disabled={isBusy}
-            >
-              {registering ? 'Me connecter' : 'Créer un compte'}
-            </button>
-          </p>
         </div>
         <span className="panel-footer">Meow Speech · Un son à la fois</span>
       </section>
