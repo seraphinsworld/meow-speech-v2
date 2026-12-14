@@ -23,7 +23,7 @@ The original library remains untouched.
 - MissingPhonemeExercise and PhonemeErrorExercise have additive app-assessment
   props: onAnswer, autoValidate, disabled, onTap. They keep local selection state;
   without onAnswer, their original retry behavior remains. Always key by question ID.
-- SettingsScreen adds saving to prevent edits/submissions during persistence.
+- SettingsScreen displays automatic save status and offers a retry after failure.
 - MissingPhonemeExercise accepts keyboardRows. The adapter appends curriculum
   tokens absent from V11 (including ʌ, ɝ, ɚ), preserving the original rows.
 - Settings volumes convert between UI 0–100 and API 0–1. Save success is shown

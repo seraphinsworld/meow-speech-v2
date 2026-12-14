@@ -11,7 +11,7 @@ test('voice cards change the selected voice and let the learner preview it', asy
       pronunciationVoice: 'en-US', automaticValidation: true, automaticPronunciation: false,
       soundEffects: true, effectsVolume: 50, pronunciationVolume: 80,
     })
-    return <SettingsScreen value={value} onChange={setValue} onSave={() => {}} onPreviewVoice={() => preview(value.pronunciationVoice)} backHref="/" />
+    return <SettingsScreen value={value} onChange={setValue} onPreviewVoice={() => preview(value.pronunciationVoice)} backHref="/" />
   }
   const user = userEvent.setup()
   render(<Settings />)

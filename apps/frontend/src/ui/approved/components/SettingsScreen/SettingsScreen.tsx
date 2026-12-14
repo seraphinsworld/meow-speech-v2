@@ -15,12 +15,10 @@ export interface SettingsValues {
 export interface SettingsScreenProps {
   value: SettingsValues;
   onChange: (value: SettingsValues) => void;
-  onSave: () => void;
+  onRetry?: () => void;
   onPreviewVoice: () => void;
   backHref: string;
-  /** Parent-controlled success feedback; do not set until persistence succeeds. */
-  saved?: boolean;
-  saving?: boolean;
+  saveStatus?: "idle" | "saving" | "saved" | "error";
 }
 
 const voiceGroups = [
@@ -34,7 +32,7 @@ const voiceGroups = [
 ] as const;
 
 /** Controlled settings form. Storage and navigation belong to the application. */
-export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoice, backHref, saved = false, saving = false }: SettingsScreenProps) {
+export function SettingsScreen({ value: settings, onChange, onRetry, onPreviewVoice, backHref, saveStatus = "idle" }: SettingsScreenProps) {
   function update<K extends keyof SettingsValues>(key: K, value: SettingsValues[K]) {
     onChange({ ...settings, [key]: value });
   }
@@ -52,8 +50,8 @@ export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoi
           <p>Personnalise le déroulement des questions et les sons.</p>
         </header>
 
-        <form className="settings-form" onSubmit={(event) => { event.preventDefault(); onSave(); }}>
-          <section inert={saving} className="settings-panel" aria-labelledby="settings-answer-title">
+        <div className="settings-form">
+          <section className="settings-panel" aria-labelledby="settings-answer-title">
             <header className="settings-panel-heading">
               <span className="settings-index">01</span>
               <div>
@@ -81,7 +79,7 @@ export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoi
             </div>
           </section>
 
-          <section inert={saving} className="settings-panel" aria-labelledby="settings-sound-title">
+          <section className="settings-panel" aria-labelledby="settings-sound-title">
             <header className="settings-panel-heading">
               <span className="settings-index">02</span>
               <div>
@@ -193,14 +191,16 @@ export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoi
 
           <footer className="settings-footer">
             <p className="settings-save-status" role="status" aria-live="polite">
-              {saved ? "C’est noté — tes préférences sont à jour." : " "}
+              {saveStatus === "saving" ? "Enregistrement…" :
+                saveStatus === "saved" ? "Préférences enregistrées." :
+                saveStatus === "error" ? "Impossible d’enregistrer tes préférences." :
+                "Tes préférences s’enregistrent automatiquement."}
             </p>
-            <button type="submit" disabled={saving} className="settings-save">
-              <span>{saved ? "Enregistré" : "Enregistrer"}</span>
-              <span aria-hidden="true">↗</span>
-            </button>
+            {saveStatus === "error" && (
+              <button type="button" className="settings-save" onClick={onRetry}>Réessayer</button>
+            )}
           </footer>
-        </form>
+        </div>
       </div>
     </main>
   );
