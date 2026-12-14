@@ -4,7 +4,7 @@ export const V11_ROWS: readonly (readonly string[])[] = [
   ["s", "ʃ", "tʃ", "f", "k", "p"],
   ["z", "ʒ", "dʒ", "v", "g", "b", "d"],
   ["i", "eɪ", "aɪ", "ɔɪ", "aʊ", "oʊ", "u"],
-  ["ɔ", "ɑ", "æ", "ɪ", "ɛ", "ə", "ʊ"],
+  ["ɔ", "ɑ", "æ", "ɪ", "e", "ə", "ʊ"],
   ["r", "ð", "θ", "t", "l", "h"],
 ];
 export const V11_PHONEMES = V11_ROWS.flat();
