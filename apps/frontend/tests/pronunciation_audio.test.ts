@@ -10,7 +10,10 @@ test('pronunciation audio selects the requested voice and encodes exact filename
   expect(pronunciationAudioUrl('two words')).toBe('/pronunciations/en-US/two%20words.mp3')
 })
 
-test('disables the ambiguous Daniel clip without affecting other voices', () => {
-  expect(pronunciationAudioUrl('it', 'en-GB')).toBeNull()
+test('disables Daniel clips for words ending in t without affecting other voices', () => {
+  for (const word of ['it', 'get', 'ticket', 'GET']) {
+    expect(pronunciationAudioUrl(word, 'en-GB')).toBeNull()
+  }
+  expect(pronunciationAudioUrl('get', 'en-US')).toBe('/pronunciations/en-US/get.mp3')
   expect(pronunciationAudioUrl('it', 'en-US')).toBe('/pronunciations/en-US/it.mp3')
 })

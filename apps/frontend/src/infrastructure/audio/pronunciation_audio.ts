@@ -1,7 +1,7 @@
 import type { PronunciationVoice } from '../../domain/models/user_settings'
 
 export function pronunciationAudioUrl(word: string, voice: PronunciationVoice = 'en-US') {
-  if (voice === 'en-GB' && word.toLowerCase() === 'it') return null
+  if (voice === 'en-GB' && word.toLowerCase().endsWith('t')) return null
   return `/pronunciations/${voice}/${encodeURIComponent(word)}.mp3`
 }
 
