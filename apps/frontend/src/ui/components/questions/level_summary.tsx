@@ -64,9 +64,9 @@ export function LevelSummary({
             Trois cœurs ont été perdus. Repose-toi et retente ta chance !
           </p>
         )}
-        {!interrupted && (completionStatus === 'pending' || completionStatus === 'saving') && (
+        {(completionStatus === 'pending' || completionStatus === 'saving') && (
           <p className="summary-save-state" role="status">
-            Enregistrement de ta progression…
+            Enregistrement de ta session…
           </p>
         )}
         {!interrupted && completionStatus === 'saved' && (
@@ -74,7 +74,7 @@ export function LevelSummary({
             Ta progression est enregistrée.
           </p>
         )}
-        {!interrupted && completionStatus === 'error' && (
+        {completionStatus === 'error' && (
           <p className="page-notice units-error" role="alert">
             {completionError ?? 'Impossible d’enregistrer votre progression.'}{' '}
             <button className="secondary-button" type="button" onClick={onRetry}>
@@ -82,7 +82,7 @@ export function LevelSummary({
             </button>
           </p>
         )}
-        {(interrupted || completionStatus === 'saved') && (
+        {completionStatus === 'saved' && (
           <div className="summary-continue-action">
             <Link className="primary-button" to="/">
               Continuer

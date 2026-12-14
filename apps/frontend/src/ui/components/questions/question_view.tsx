@@ -13,7 +13,7 @@ type Props = {
   keyboardPhonemes: string[]
   disabled: boolean
   autoValidate: boolean
-  pronunciationUrl?: string
+  pronunciationUrl?: string | null
   pronunciationVolume: number
   onTap: () => void
   onAnswer: (answer: QuestionAnswer) => void
@@ -61,12 +61,12 @@ export function QuestionView({
     disabled,
     feedback,
     onContinue,
-    onPlayAudio: () => {
+    onPlayAudio: pronunciationUrl ? () => {
       audio.current?.pause()
       audio.current = new Audio(pronunciationUrl)
       audio.current.volume = pronunciationVolume
       void audio.current.play().catch(() => undefined)
-    },
+    } : undefined,
   }
   switch (question.type) {
     case 'write_whole':

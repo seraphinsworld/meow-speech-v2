@@ -23,7 +23,7 @@ import {
   findActiveLevelRound,
   findActiveLevelRoundById,
   findPausedLevelRound,
-  markLevelRoundCompleted,
+  markLevelRoundFinished,
   pauseLevelRound,
   resumeLevelRound,
   supersedeLevelRound,
@@ -88,11 +88,18 @@ export class LucidLevelRepository implements LevelRepository {
       if (!round) throw new InvalidLevelSubmissionError()
 
       const session = buildLevelSession(round, unit, wordBank)
-      validateLevelResults(results, session.questions)
+      const outcome = validateLevelResults(results, session.questions)
+      if (outcome === 'failed') {
+        await markLevelRoundFinished(sessionId, outcome, results, trx)
+        return buildCompletionSummary(
+          (await loadUnitProgress(userId, unitId, trx))?.levels_completed ?? 0,
+          results
+        )
+      }
       await this.applyWordResults(userId, unitId, wordBank, results, trx)
 
       const levelsCompleted = await recordLevelCompletion(userId, unitId, level, trx)
-      await markLevelRoundCompleted(sessionId, results, trx)
+      await markLevelRoundFinished(sessionId, outcome, results, trx)
       return buildCompletionSummary(levelsCompleted, results)
     })
   }

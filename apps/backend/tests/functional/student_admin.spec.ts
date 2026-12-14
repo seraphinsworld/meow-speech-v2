@@ -52,6 +52,25 @@ test('administrators manage students, enforce the course ceiling and review reco
     assert.notProperty(student, 'password')
     assert.notEqual((await User.findOrFail(id)).password, password)
 
+    const first = await learner('get', 'units/1/levels/1')
+    first.assertStatus(200)
+    const failed: LevelSession = first.body().data
+    const mistakes = failed.questions.slice(0, 3).map((question) => ({
+      questionId: question.id,
+      word: question.vocabularyWord,
+      correct: false,
+    }))
+    const submit = (results: typeof mistakes) =>
+      learner('post', 'units/1/levels/1/complete').json({ sessionId: failed.sessionId, results })
+    ;(await submit(mistakes.slice(0, 2))).assertStatus(422)
+    const failure = await submit(mistakes)
+    failure.assertStatus(200)
+    assert.equal(failure.body().data.levelsCompleted, 0)
+    ;(await learner('get', 'units/1/levels/2')).assertStatus(404)
+    const retry = await learner('get', 'units/1/levels/1')
+    retry.assertStatus(200)
+    assert.notEqual(retry.body().data.sessionId, failed.sessionId)
+
     for (let step = 1; step <= 3; step++) {
       const sessionResponse = await learner('get', 'units/1/levels/' + step)
       sessionResponse.assertStatus(200)
@@ -90,7 +109,10 @@ test('administrators manage students, enforce the course ceiling and review reco
 
     const history = await admin('get', path)
     history.assertStatus(200)
-    assert.lengthOf(history.body().data.sessions, 4)
+    assert.lengthOf(history.body().data.sessions, 5)
+    assert.equal(history.body().data.sessions[0].outcome, 'completed')
+    assert.equal(history.body().data.sessions[4].outcome, 'failed')
+    assert.deepEqual(history.body().data.sessions[4].mistakes, mistakes.map(({ word }) => word))
     assert.lengthOf(history.body().data.sessions[1].mistakes, 1)
     ;(await admin('delete', path).json({ confirmation: 'non' })).assertStatus(422)
     ;(await admin('delete', '/' + adminUser.id).json({ confirmation: 'SUPPRIMER' })).assertStatus(

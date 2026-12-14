@@ -2,7 +2,7 @@ import type { LevelQuestion } from './level_question_builder.js'
 import { InvalidLevelSubmissionError, type LevelResult } from './level_repository.js'
 
 export function validateLevelResults(results: LevelResult[], questions: LevelQuestion[]) {
-  if (!Array.isArray(results) || results.length !== questions.length) {
+  if (!Array.isArray(results) || results.length > questions.length) {
     throw new InvalidLevelSubmissionError()
   }
 
@@ -20,6 +20,16 @@ export function validateLevelResults(results: LevelResult[], questions: LevelQue
     submittedQuestionIds.add(result.questionId)
     submittedWords.add(normalizedWord)
   }
+
+  const mistakes = results.filter(({ correct }) => !correct).length
+  if (mistakes === 3 && results.at(-1)?.correct === false &&
+    results.every((result, index) => result.questionId === questions[index].id)) {
+    return 'failed'
+  }
+  if (mistakes >= 3 || results.length !== questions.length) {
+    throw new InvalidLevelSubmissionError()
+  }
+  return 'completed'
 }
 
 function validateResult(

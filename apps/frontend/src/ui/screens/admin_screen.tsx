@@ -20,6 +20,7 @@ type History = {
     title: string
     step: number
     completedAt: string
+    outcome: 'completed' | 'failed'
     total: number | null
     mistakes: string[] | null
   }[]
@@ -201,7 +202,7 @@ function StudentDetails({
       {history.data?.data.sessions.map((session) => (
         <details key={session.id}>
           <summary>
-            {session.title} · série {session.step}
+            {session.title} · série {session.step} · {session.outcome === 'failed' ? 'Échec' : 'Réussite'}
           </summary>
           <p>{date(session.completedAt)}</p>
           <p>

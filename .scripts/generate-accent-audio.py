@@ -18,6 +18,8 @@ VOICES = {
 
 def generate(job):
     locale, word = job
+    if locale == 'en-GB' and word.lower() == 'it':
+        return  # The final /t/ in Daniel’s clip is too easily misheard.
     assert pathlib.Path(word).name == word
     out = OUT / locale / (word + '.mp3')
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -103,7 +103,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
     levelQuery.isLoading,
   ])
   const completion = useLevelCompletion({
-    enabled: isFinished && !interrupted,
+    enabled: isFinished || interrupted,
     unitId,
     levelNumber,
     sessionId: level?.sessionId ?? null,
@@ -200,7 +200,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   return (
     <main className="app-exercise">
       <QuestionView
-        pronunciationUrl={audioUrl ?? undefined}
+        pronunciationUrl={audioUrl}
         progress={progress / 100}
         lives={3 - mistakes.length}
         onQuit={() => navigate('/')}

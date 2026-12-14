@@ -34,16 +34,15 @@ it('shows corrections and next actions only after progression has been saved', (
   )
   expect(screen.getByText('out')).toBeTruthy()
   expect(screen.getByRole('status').textContent).toContain('Enregistrement')
-  expect(screen.queryByRole('link', { name: 'Nouvelle session' })).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Continuer' })).toBeNull()
   rerender(
     <MemoryRouter>
       <LevelSummary {...base} />
     </MemoryRouter>
   )
-  expect(screen.getByRole('link', { name: 'Nouvelle session' }).getAttribute('href')).toBe(
-    '/levels/1/session'
+  expect(screen.getByRole('link', { name: 'Continuer' }).getAttribute('href')).toBe(
+    '/'
   )
-  expect(screen.getByRole('link', { name: 'Niveau 2 →' })).toBeTruthy()
 })
 
 it('lets interrupted sessions restart without claiming saved progress or suggesting the next level', () => {
@@ -58,14 +57,14 @@ it('lets interrupted sessions restart without claiming saved progress or suggest
     </MemoryRouter>
   )
   expect(screen.getByText('4 questions sur 10', { exact: false })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Recommencer la session' }).getAttribute('href')).toBe(
-    '/levels/1/session'
+  expect(screen.getByRole('link', { name: 'Continuer' }).getAttribute('href')).toBe(
+    '/'
   )
   expect(screen.queryByRole('status')).toBeNull()
   expect(screen.queryByRole('link', { name: 'Niveau 2 →' })).toBeNull()
 })
 
-it('keeps save errors retryable and always provides an exit', async () => {
+it('keeps save errors retryable and waits before continuing', async () => {
   const onRetry = vi.fn()
   render(
     <MemoryRouter>
@@ -80,5 +79,5 @@ it('keeps save errors retryable and always provides an exit', async () => {
   expect(screen.getByRole('alert').textContent).toContain('Connexion perdue')
   await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
   expect(onRetry).toHaveBeenCalledOnce()
-  expect(screen.getAllByRole('link', { name: /Retour au parcours/ }).length).toBeGreaterThan(0)
+  expect(screen.queryByRole('link', { name: 'Continuer' })).toBeNull()
 })

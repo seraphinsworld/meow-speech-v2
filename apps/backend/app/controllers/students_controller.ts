@@ -32,7 +32,7 @@ export default class StudentsController {
         .orderBy('full_name'),
       db
         .from('unit_round_sessions')
-        .where('state', 'completed')
+        .whereIn('state', ['completed', 'failed'])
         .select('user_id')
         .count('* as total')
         .groupBy('user_id'),
@@ -63,8 +63,9 @@ export default class StudentsController {
     if (!Number.isSafeInteger(before) || before < 1) return response.badRequest()
     const rounds = await db
       .from('unit_round_sessions')
-      .select('id', 'unit_id', 'level', 'completed_at', 'question_results')
-      .where({ user_id: student.id, state: 'completed' })
+      .select('id', 'unit_id', 'level', 'completed_at', 'question_results', 'state')
+      .where('user_id', student.id)
+      .whereIn('state', ['completed', 'failed'])
       .where('id', '<', before)
       .orderBy('id', 'desc')
       .limit(31)
@@ -78,6 +79,7 @@ export default class StudentsController {
             : null
           return {
             id: round.id,
+            outcome: round.state,
             title: unit
               ? `Niveau ${unit.position} · ${unit.title}`
               : `Ancienne unité ${round.unit_id}`,
