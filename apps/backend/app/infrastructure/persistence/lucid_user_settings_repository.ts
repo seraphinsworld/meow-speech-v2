@@ -24,6 +24,7 @@ export class LucidUserSettingsRepository implements UserSettingsRepository {
   }
 
   async save(userId: number, settings: UserSettings): Promise<UserSettings> {
+    settings = { ...settings, pronunciationVoice: availableVoice(settings.pronunciationVoice) }
     const values = mapSettingsToRow(settings)
     const now = DateTime.now().toSQL()
     await db
@@ -35,11 +36,14 @@ export class LucidUserSettingsRepository implements UserSettingsRepository {
   }
 }
 
+function availableVoice(voice: unknown): UserSettings['pronunciationVoice'] {
+  if (voice === 'gb-f') return 'en-GB'
+  return isPronunciationVoice(voice) ? voice : defaultUserSettings.pronunciationVoice
+}
+
 function mapStoredSettings(row: UserSettingsRow): UserSettings {
   return {
-    pronunciationVoice: isPronunciationVoice(row.pronunciation_voice)
-      ? row.pronunciation_voice
-      : defaultUserSettings.pronunciationVoice,
+    pronunciationVoice: availableVoice(row.pronunciation_voice),
     autoValidate: Boolean(row.auto_validate),
     autoPlayPronunciation: Boolean(row.auto_play_pronunciation),
     soundEffectsEnabled: Boolean(row.sound_effects_enabled),

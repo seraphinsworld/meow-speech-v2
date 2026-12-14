@@ -29,7 +29,6 @@ const voiceGroups = [
     { id: "us-m", name: "Martin", label: "Voix masculine" },
   ] },
   { accent: "Britannique", voices: [
-    { id: "gb-f", name: "Maria", label: "Voix féminine" },
     { id: "en-GB", name: "Daniel", label: "Voix masculine" },
   ] },
 ] as const;

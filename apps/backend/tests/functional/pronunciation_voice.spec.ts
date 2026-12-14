@@ -36,7 +36,10 @@ test('pronunciation choice persists per account and survives older clients', asy
       const saveNew = await request('PUT').json({ ...defaultUserSettings, pronunciationVoice })
       saveNew.assertStatus(200)
       const readNew = await request('GET')
-      assert.equal(readNew.body().data.pronunciationVoice, pronunciationVoice)
+      assert.equal(
+        readNew.body().data.pronunciationVoice,
+        pronunciationVoice === 'gb-f' ? 'en-GB' : pronunciationVoice
+      )
     }
   } finally {
     await first.delete()
