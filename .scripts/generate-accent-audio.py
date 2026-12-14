@@ -36,7 +36,23 @@ def generate(job):
         out.write_bytes(target.read_bytes())
 
 
+def generate_previews():
+    names = {'en-US': 'Samantha', 'us-m': 'Reed', 'en-GB': 'Daniel', 'gb-f': 'Flo'}
+    out = OUT / 'previews'
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='meow-preview-') as tmp:
+        for voice, name in names.items():
+            source = pathlib.Path(tmp) / (voice + '.aiff')
+            target = pathlib.Path(tmp) / (voice + '.mp3')
+            subprocess.run(['say', '-v', VOICES[voice], '-r', '150', '-o', source,
+                            f'Hello, I am {name}.'], check=True)
+            subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', source, '-ar',
+                            '22050', '-ac', '1', '-b:a', '48k', target], check=True)
+            (out / target.name).write_bytes(target.read_bytes())
+
+
 if __name__ == '__main__':
+    generate_previews()
     words = set()
     for path in (ROOT / 'apps/backend/content/units').glob('unit-*.csv'):
         with path.open(encoding='utf-8', newline='') as source:

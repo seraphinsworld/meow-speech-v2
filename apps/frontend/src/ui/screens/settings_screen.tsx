@@ -3,7 +3,7 @@ import { PageShell } from '../components/page_shell'
 import { Link } from 'react-router'
 import { useUserSettings } from '../../application/use_user_settings.ts'
 import { defaultUserSettings } from '../../domain/models/user_settings.ts'
-import { pronunciationAudioUrl } from '../../infrastructure/audio/pronunciation_audio'
+import { pronunciationPreviewUrl } from '../../infrastructure/audio/pronunciation_audio'
 import { SettingsScreen as ApprovedSettings } from '../approved'
 
 type Props = { isAdmin?: boolean; onLogout: () => void; isLoggingOut: boolean }
@@ -49,7 +49,7 @@ export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
         }}
         onPreviewVoice={() => {
           preview.current?.pause()
-          const audio = new Audio(pronunciationAudioUrl('car', draft.pronunciationVoice))
+          const audio = new Audio(pronunciationPreviewUrl(draft.pronunciationVoice))
           audio.volume = draft.pronunciationVolume
           preview.current = audio
           void audio.play().catch(() => undefined)
