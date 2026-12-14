@@ -14,7 +14,13 @@ export default class UserSettingsController {
       return response.unprocessableEntity({ message: 'Invalid user settings.' })
     }
 
-    const savedSettings = await USER_SETTINGS_SERVICE.save(auth.getUserOrFail().id, settings)
+    const userId = auth.getUserOrFail().id
+    const pronunciationVoice =
+      settings.pronunciationVoice ?? (await USER_SETTINGS_SERVICE.get(userId)).pronunciationVoice
+    const savedSettings = await USER_SETTINGS_SERVICE.save(userId, {
+      ...settings,
+      pronunciationVoice,
+    })
     return response.ok({ data: savedSettings })
   }
 }

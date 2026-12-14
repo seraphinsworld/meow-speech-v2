@@ -1,4 +1,7 @@
+export type PronunciationVoice = 'en-US' | 'en-GB'
+
 export type UserSettings = {
+  pronunciationVoice: PronunciationVoice
   autoValidate: boolean
   autoPlayPronunciation: boolean
   soundEffectsEnabled: boolean
@@ -7,6 +10,7 @@ export type UserSettings = {
 }
 
 export const defaultUserSettings: UserSettings = {
+  pronunciationVoice: 'en-US',
   autoValidate: true,
   autoPlayPronunciation: false,
   soundEffectsEnabled: true,

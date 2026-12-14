@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
+import type { PronunciationVoice } from "../../../../domain/models/user_settings";
 import "./SettingsScreen.scss";
 
 export interface SettingsValues {
+  pronunciationVoice: PronunciationVoice;
   automaticValidation: boolean;
   automaticPronunciation: boolean;
   soundEffects: boolean;
@@ -14,6 +16,7 @@ export interface SettingsScreenProps {
   value: SettingsValues;
   onChange: (value: SettingsValues) => void;
   onSave: () => void;
+  onPreviewVoice: () => void;
   backHref: string;
   /** Parent-controlled success feedback; do not set until persistence succeeds. */
   saved?: boolean;
@@ -21,7 +24,7 @@ export interface SettingsScreenProps {
 }
 
 /** Controlled settings form. Storage and navigation belong to the application. */
-export function SettingsScreen({ value: settings, onChange, onSave, backHref, saved = false, saving = false }: SettingsScreenProps) {
+export function SettingsScreen({ value: settings, onChange, onSave, onPreviewVoice, backHref, saved = false, saving = false }: SettingsScreenProps) {
   function update<K extends keyof SettingsValues>(key: K, value: SettingsValues[K]) {
     onChange({ ...settings, [key]: value });
   }
@@ -93,6 +96,21 @@ export function SettingsScreen({ value: settings, onChange, onSave, backHref, sa
                 />
                 <span aria-hidden="true" />
               </label>
+            </div>
+
+            <div className="settings-voice">
+              <label>
+                Accent et voix
+                <select
+                  value={settings.pronunciationVoice}
+                  onChange={(event) => update("pronunciationVoice", event.currentTarget.value === "en-GB" ? "en-GB" : "en-US")}
+                >
+                  <option value="en-US">Américain · Samantha</option>
+                  <option value="en-GB">Britannique · Daniel</option>
+                </select>
+              </label>
+              <button type="button" onClick={onPreviewVoice}>Écouter un exemple</button>
+              <p>La voix change, mais les transcriptions attendues restent celles du parcours.</p>
             </div>
 
             <label className="settings-volume">

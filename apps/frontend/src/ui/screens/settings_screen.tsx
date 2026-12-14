@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PageShell } from '../components/page_shell'
 import { Link } from 'react-router'
 import { useUserSettings } from '../../application/use_user_settings.ts'
 import { defaultUserSettings } from '../../domain/models/user_settings.ts'
+import { pronunciationAudioUrl } from '../../infrastructure/audio/pronunciation_audio'
 import { SettingsScreen as ApprovedSettings } from '../approved'
 
 type Props = { isAdmin?: boolean; onLogout: () => void; isLoggingOut: boolean }
@@ -10,7 +11,9 @@ export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
   const { settings, isLoading, error, isSaving, saveError, save } = useUserSettings()
   const [draft, setDraft] = useState(defaultUserSettings)
   const [saved, setSaved] = useState(false)
+  const preview = useRef<HTMLAudioElement | null>(null)
   useEffect(() => setDraft(settings), [settings])
+  useEffect(() => () => preview.current?.pause(), [])
   if (isLoading || error)
     return (
       <PageShell title="Tes paramètres">
@@ -26,6 +29,7 @@ export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
         saved={saved}
         saving={isSaving}
         value={{
+          pronunciationVoice: draft.pronunciationVoice,
           automaticValidation: draft.autoValidate,
           automaticPronunciation: draft.autoPlayPronunciation,
           soundEffects: draft.soundEffectsEnabled,
@@ -35,12 +39,20 @@ export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
         onChange={(next) => {
           setSaved(false)
           setDraft({
+            pronunciationVoice: next.pronunciationVoice,
             autoValidate: next.automaticValidation,
             autoPlayPronunciation: next.automaticPronunciation,
             soundEffectsEnabled: next.soundEffects,
             soundEffectsVolume: next.effectsVolume / 100,
             pronunciationVolume: next.pronunciationVolume / 100,
           })
+        }}
+        onPreviewVoice={() => {
+          preview.current?.pause()
+          const audio = new Audio(pronunciationAudioUrl('car', draft.pronunciationVoice))
+          audio.volume = draft.pronunciationVolume
+          preview.current = audio
+          void audio.play().catch(() => undefined)
         }}
         onSave={() => {
           if (!isSaving)

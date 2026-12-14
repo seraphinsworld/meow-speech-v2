@@ -60,7 +60,7 @@ export class UnitRoundSessionSchema extends BaseModel {
 }
 
 export class UserSettingSchema extends BaseModel {
-  static $columns = ['autoPlayPronunciation', 'autoValidate', 'createdAt', 'id', 'pronunciationVolume', 'soundEffectsEnabled', 'soundEffectsVolume', 'updatedAt', 'userId'] as const
+  static $columns = ['autoPlayPronunciation', 'autoValidate', 'createdAt', 'id', 'pronunciationVoice', 'pronunciationVolume', 'soundEffectsEnabled', 'soundEffectsVolume', 'updatedAt', 'userId'] as const
   $columns = UserSettingSchema.$columns
   @column()
   declare autoPlayPronunciation: boolean
@@ -70,6 +70,8 @@ export class UserSettingSchema extends BaseModel {
   declare createdAt: DateTime
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare pronunciationVoice: string
   @column()
   declare pronunciationVolume: number
   @column()

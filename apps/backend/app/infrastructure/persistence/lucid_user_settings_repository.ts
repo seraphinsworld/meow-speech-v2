@@ -4,6 +4,7 @@ import type { UserSettingsRepository } from '../../domain/settings/user_settings
 import { defaultUserSettings, type UserSettings } from '../../domain/settings/user_settings.js'
 
 type UserSettingsRow = {
+  pronunciation_voice: string
   auto_validate: boolean | number
   auto_play_pronunciation: boolean | number
   sound_effects_enabled: boolean | number
@@ -32,6 +33,7 @@ export class LucidUserSettingsRepository implements UserSettingsRepository {
 
 function mapStoredSettings(row: UserSettingsRow): UserSettings {
   return {
+    pronunciationVoice: row.pronunciation_voice === 'en-GB' ? 'en-GB' : 'en-US',
     autoValidate: Boolean(row.auto_validate),
     autoPlayPronunciation: Boolean(row.auto_play_pronunciation),
     soundEffectsEnabled: Boolean(row.sound_effects_enabled),
@@ -42,6 +44,7 @@ function mapStoredSettings(row: UserSettingsRow): UserSettings {
 
 function mapSettingsToRow(settings: UserSettings) {
   return {
+    pronunciation_voice: settings.pronunciationVoice,
     auto_validate: settings.autoValidate,
     auto_play_pronunciation: settings.autoPlayPronunciation,
     sound_effects_enabled: settings.soundEffectsEnabled,

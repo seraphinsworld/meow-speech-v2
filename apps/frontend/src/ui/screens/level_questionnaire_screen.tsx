@@ -10,6 +10,7 @@ import { isLevelPlayable, isUnitActive } from '../../domain/models/units.ts'
 import { PageShell, SessionState } from '../components/page_shell.tsx'
 import { LevelSummary } from '../components/questions/level_summary.tsx'
 import { correctionForQuestion } from '../components/questions/question_feedback.tsx'
+import { pronunciationAudioUrl } from '../../infrastructure/audio/pronunciation_audio'
 import { QuestionView } from '../components/questions/question_view.tsx'
 import './level_loading.css'
 
@@ -61,13 +62,16 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   const [interrupted, setInterrupted] = useState(false)
   const [minimumLoadingElapsed, setMinimumLoadingElapsed] = useState(false)
   const [loadingMotivation] = useState(
-    () => loadingMotivations[Math.floor(Math.random() * loadingMotivations.length)],
+    () => loadingMotivations[Math.floor(Math.random() * loadingMotivations.length)]
   )
   const [results, setResults] = useState<
     Array<{ questionId: string; word: string; correct: boolean }>
   >([])
   const level = levelQuery.level
   const question = level?.questions[questionIndex]
+  const audioUrl = question
+    ? pronunciationAudioUrl(question.vocabularyWord, settings.pronunciationVoice)
+    : null
   const isFinished = Boolean(level && questionIndex >= level.questions.length)
 
   useEffect(() => {
@@ -77,7 +81,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
 
   useEffect(() => {
     if (
-      !question ||
+      !audioUrl ||
       !settings.autoPlayPronunciation ||
       !minimumLoadingElapsed ||
       unitsQuery.isLoading ||
@@ -85,13 +89,13 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
     ) {
       return
     }
-    const audio = new Audio(question.pronunciationUrl)
+    const audio = new Audio(audioUrl)
     audio.volume = settings.pronunciationVolume
     void audio.play().catch(() => undefined)
     return () => audio.pause()
   }, [
     question?.id,
-    question?.pronunciationUrl,
+    audioUrl,
     settings.autoPlayPronunciation,
     settings.pronunciationVolume,
     minimumLoadingElapsed,
@@ -196,6 +200,7 @@ export function LevelQuestionnaireRun({ unitId, levelNumber }: RunProps) {
   return (
     <main className="app-exercise">
       <QuestionView
+        pronunciationUrl={audioUrl ?? undefined}
         progress={progress / 100}
         lives={3 - mistakes.length}
         onQuit={() => navigate('/')}

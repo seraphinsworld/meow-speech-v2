@@ -13,6 +13,7 @@ type Props = {
   keyboardPhonemes: string[]
   disabled: boolean
   autoValidate: boolean
+  pronunciationUrl?: string
   pronunciationVolume: number
   onTap: () => void
   onAnswer: (answer: QuestionAnswer) => void
@@ -27,6 +28,7 @@ export function QuestionView({
   keyboardPhonemes,
   disabled,
   autoValidate,
+  pronunciationUrl = question.pronunciationUrl,
   pronunciationVolume,
   onTap,
   onAnswer,
@@ -61,7 +63,7 @@ export function QuestionView({
     onContinue,
     onPlayAudio: () => {
       audio.current?.pause()
-      audio.current = new Audio(question.pronunciationUrl)
+      audio.current = new Audio(pronunciationUrl)
       audio.current.volume = pronunciationVolume
       void audio.current.play().catch(() => undefined)
     },
