@@ -5,5 +5,5 @@ export function pronunciationAudioUrl(word: string, voice: PronunciationVoice = 
 }
 
 export function pronunciationPreviewUrl(voice: PronunciationVoice = 'en-US') {
-  return `/pronunciations/previews/${voice}.mp3`
+  return `/pronunciations/previews/${voice}.mp3?v=2`
 }

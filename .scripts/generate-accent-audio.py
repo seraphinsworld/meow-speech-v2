@@ -37,7 +37,7 @@ def generate(job):
 
 
 def generate_previews():
-    names = {'en-US': 'Samantha', 'us-m': 'Reed', 'en-GB': 'Daniel', 'gb-f': 'Flo'}
+    names = {'en-US': 'Samantha', 'us-m': 'Martin', 'en-GB': 'Daniel', 'gb-f': 'Maria'}
     out = OUT / 'previews'
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='meow-preview-') as tmp:
@@ -45,7 +45,7 @@ def generate_previews():
             source = pathlib.Path(tmp) / (voice + '.aiff')
             target = pathlib.Path(tmp) / (voice + '.mp3')
             subprocess.run(['say', '-v', VOICES[voice], '-r', '150', '-o', source,
-                            f'Hello, I am {name}.'], check=True)
+                            f'Hello I am {name}.'], check=True)
             subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', source, '-ar',
                             '22050', '-ac', '1', '-b:a', '48k', target], check=True)
             (out / target.name).write_bytes(target.read_bytes())

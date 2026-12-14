@@ -26,10 +26,10 @@ export interface SettingsScreenProps {
 const voiceGroups = [
   { accent: "Américain", voices: [
     { id: "en-US", name: "Samantha", label: "Voix féminine" },
-    { id: "us-m", name: "Reed", label: "Voix masculine" },
+    { id: "us-m", name: "Martin", label: "Voix masculine" },
   ] },
   { accent: "Britannique", voices: [
-    { id: "gb-f", name: "Flo", label: "Voix féminine" },
+    { id: "gb-f", name: "Maria", label: "Voix féminine" },
     { id: "en-GB", name: "Daniel", label: "Voix masculine" },
   ] },
 ] as const;
