@@ -83,16 +83,16 @@ export class LucidLevelRepository implements LevelRepository {
 
     return this.withTransaction(async (trx) => {
       await lockLearnerProgress(userId, trx)
+      await assertLevelCanBePlayed(userId, unit, level, trx)
       const round = await findActiveLevelRoundById(userId, unitId, level, sessionId, trx)
       if (!round) throw new InvalidLevelSubmissionError()
-      await assertLevelCanBePlayed(userId, unit, level, trx)
 
       const session = buildLevelSession(round, unit, wordBank)
       validateLevelResults(results, session.questions)
       await this.applyWordResults(userId, unitId, wordBank, results, trx)
 
       const levelsCompleted = await recordLevelCompletion(userId, unitId, level, trx)
-      await markLevelRoundCompleted(sessionId, trx)
+      await markLevelRoundCompleted(sessionId, results, trx)
       return buildCompletionSummary(levelsCompleted, results)
     })
   }
@@ -218,6 +218,10 @@ async function assertLevelCanBePlayed(
   level: number,
   trx: TransactionClientContract
 ) {
+  const user = await trx.from('users').where('id', userId).select('max_level').first()
+  if (typeof user?.max_level === 'number' && definition.position > user.max_level) {
+    throw new LevelNotFoundError()
+  }
   const completedLevels = await loadCompletedLevels(userId, trx)
   const progression = createUserUnitProgression(definition, completedLevels)
   if (!progression.canPlayLevel(level)) {

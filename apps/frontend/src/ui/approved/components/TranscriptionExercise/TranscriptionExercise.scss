@@ -174,7 +174,7 @@
   flex-wrap: nowrap;
   width: max-content;
   max-width: 100%;
-  gap: clamp(2px, 1.5vw, 10px);
+  gap: clamp(2px, 1.5cqw, 10px);
 }
 .te-exercise .ts-slot {
   flex: 0 1 58px;
@@ -182,7 +182,7 @@
   min-width: 0;
 }
 .te-exercise .ts-slots[data-density="compact"] {
-  gap: clamp(2px, 1vw, 5px);
+  gap: clamp(2px, 1cqw, 5px);
 }
 .te-input-area {
   width: 100%;
@@ -225,13 +225,13 @@
   outline: 3px solid #f5d69c;
   outline-offset: 3px;
 }
-@media (max-width: 400px) {
+@container app (max-width: 400px) {
   .te-exercise .ts-slots {
-    gap: clamp(2px, 1.5vw, 6px);
+    gap: clamp(2px, 1.5cqw, 6px);
   }
   .te-exercise .ts-slot {
     min-height: 48px;
-    font-size: clamp(16px, 5vw, 22px);
+    font-size: clamp(16px, 5cqw, 22px);
   }
 }
 @media (max-height: 650px) {

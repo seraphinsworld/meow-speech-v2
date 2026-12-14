@@ -110,13 +110,13 @@
   fill: currentColor;
 }
 // Original V11 viewport breakpoints, dimensions and wrapping.
-@media (max-width: 374px) {
+@container app (max-width: 374px) {
   .pk-rows { padding: 0 4px; }
   .pk-row { gap: 4px; }
   .pk-key { flex-basis: calc((100% - 24px) / 7); }
   .pk-row:nth-child(n) { transform: none; }
 }
-@media (max-width: 339px) {
+@container app (max-width: 339px) {
   .pk-row { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {

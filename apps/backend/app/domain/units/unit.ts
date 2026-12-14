@@ -34,7 +34,8 @@ export class Unit {
   constructor(
     definition: UnitDefinition,
     levelsCompleted: number,
-    previousUnitHasCompletedLevel: boolean | null
+    previousUnitHasCompletedLevel: boolean | null,
+    private readonly maxLevel: number | null = null
   ) {
     this.#definition = definition
     this.id = definition.id
@@ -45,7 +46,9 @@ export class Unit {
     this.totalLevels = definition.totalLevels
     this.levelsCompleted = Math.min(definition.totalLevels, Math.max(0, levelsCompleted))
     this.previousUnitHasCompletedLevel = previousUnitHasCompletedLevel
-    this.isUnlocked = definition.id === 1 || previousUnitHasCompletedLevel === true
+    this.isUnlocked =
+      (maxLevel === null || definition.position <= maxLevel) &&
+      (definition.id === 1 || previousUnitHasCompletedLevel === true)
     this.currentLevel = this.isUnlocked
       ? Math.min(this.levelsCompleted + 1, definition.totalLevels)
       : 0
@@ -89,7 +92,8 @@ export class Unit {
     return new Unit(
       this.#definition,
       Math.min(this.totalLevels, this.levelsCompleted + 1),
-      this.previousUnitHasCompletedLevel
+      this.previousUnitHasCompletedLevel,
+      this.maxLevel
     )
   }
 }

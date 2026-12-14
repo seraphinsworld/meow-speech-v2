@@ -24,8 +24,9 @@ body:has(.home-screen, .settings-screen, .te-exercise) {
 .app-save-error {
   position: fixed;
   bottom: 10px;
-  left: 5%;
-  right: 5%;
+  left: 50%;
+  width: min(calc(100% - 32px), 448px);
+  transform: translateX(-50%);
   padding: 16px;
   background: #fff0ec;
   color: #852d20;

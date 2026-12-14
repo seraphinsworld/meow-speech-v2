@@ -38,6 +38,9 @@ body {
 /* Keep child margins inside the safe-area boundary on every screen. */
 #root {
   display: flow-root;
+  width: min(100%, 480px);
+  margin-inline: auto;
+  container: app / inline-size;
   min-height: var(--app-height);
 }
 button,
@@ -60,7 +63,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
 }
 .auth-story {
   min-height: var(--app-height);
-  padding: 38px 7.3vw;
+  padding: 38px 7.3cqw;
   position: relative;
   overflow: hidden;
   background: #e8eee7;
@@ -95,7 +98,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
 .story-copy h1,
 .account-card h1 {
   margin: 18px 0;
-  font-size: clamp(37px, 4.2vw, 60px);
+  font-size: clamp(37px, 4.2cqw, 60px);
   line-height: 1.14;
   letter-spacing: -2.5px;
 }
@@ -117,7 +120,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
   align-items: center;
   gap: 24px;
   color: #809781;
-  font-size: clamp(38px, 7vw, 84px);
+  font-size: clamp(38px, 7cqw, 84px);
   font-weight: 700;
   opacity: 0.7;
   transform: rotate(-8deg);
@@ -250,7 +253,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
   }
 }
 
-@media (max-width: 560px) {
+@container app (max-width: 560px) {
   .topbar {
     height: auto;
     min-height: 76px;
@@ -276,7 +279,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  padding: 0 max(6vw, 24px);
+  padding: 0 max(6cqw, 24px);
   background: rgba(255, 254, 250, 0.72);
 }
 .text-button {
@@ -308,7 +311,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
 }
 .account-card h1 {
   margin: 12px 0 2px;
-  font-size: clamp(32px, 5vw, 46px);
+  font-size: clamp(32px, 5cqw, 46px);
 }
 .account-card > .muted {
   margin: 8px 0 28px;
@@ -455,7 +458,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
 }
 .levels-section h1 {
   margin: 10px 0 0;
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: clamp(32px, 5cqw, 48px);
   letter-spacing: -1.8px;
 }
 .levels-section > .muted {
@@ -556,7 +559,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
   font-size: 12px;
 }
 
-@media (max-width: 760px) {
+@container app (max-width: 760px) {
   .auth-layout {
     grid-template-columns: 1fr;
   }
@@ -596,7 +599,7 @@ button:disabled:where(:not(.home-screen *, .te-exercise *, .settings-screen *)) 
   }
 }
 
-@media (max-width: 460px) {
+@container app (max-width: 460px) {
   .story-decoration {
     right: 5%;
     bottom: 22%;

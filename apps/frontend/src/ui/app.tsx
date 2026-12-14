@@ -1,3 +1,4 @@
+import { AdminScreen } from './screens/admin_screen'
 import { AccountScreen } from './screens/account_screen.tsx'
 import { AuthScreen } from './screens/auth_screen.tsx'
 import { LearningSessionScreen, LegacySessionRedirect } from './screens/learning_session_screen.tsx'
@@ -41,6 +42,7 @@ function AppContent() {
             />
           }
         />
+        {auth.user.isAdmin && <Route path="/admin" element={<AdminScreen key={auth.user.id} />} />}
         <Route path="/units/:unitId" element={<LegacySessionRedirect />} />
         <Route path="/units/:unitId/levels/:levelNumber" element={<LegacySessionRedirect />} />
         <Route
@@ -56,6 +58,7 @@ function AppContent() {
           path="/settings"
           element={
             <SettingsScreen
+              isAdmin={auth.user.isAdmin}
               onLogout={() => void auth.logout.mutateAsync().catch(() => undefined)}
               isLoggingOut={auth.logout.isPending}
             />

@@ -56,7 +56,7 @@
   stroke-dasharray: 1 8;
   stroke-linecap: round;
 }
-@media (max-width: 350px) {
+@container app (max-width: 350px) {
   .lm-item {
     flex-basis: 112px;
   }

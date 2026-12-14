@@ -12,6 +12,7 @@ type UnitProgressRow = {
 
 export class LucidUnitRepository implements UnitRepository {
   async userUnits(userId: number): Promise<Unit[]> {
+    const user = await db.from('users').where('id', userId).select('max_level').first()
     const progressRows = (await db
       .from('user_unit_progress')
       .select('unit_id', 'levels_completed', 'completed_rounds')
@@ -32,11 +33,13 @@ export class LucidUnitRepository implements UnitRepository {
         ? (levelsCompletedByUnitId.get(previousDefinition.id) ?? 0) >= 3
         : null
 
-      return new Unit(
+      const unit = new Unit(
         definition,
         levelsCompletedByUnitId.get(definition.id) ?? 0,
-        previousUnitHasCompletedLevel
+        previousUnitHasCompletedLevel,
+        user?.max_level ?? null
       )
+      return unit
     })
   }
 

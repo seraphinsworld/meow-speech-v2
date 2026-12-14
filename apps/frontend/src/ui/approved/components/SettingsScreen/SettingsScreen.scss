@@ -54,7 +54,7 @@
 .settings-heading h1 {
   margin: 0;
   color: #e8d8ef;
-  font-size: clamp(36px, 7vw, 52px);
+  font-size: clamp(36px, 7cqw, 52px);
   font-weight: 620;
   letter-spacing: -1.9px;
   line-height: 1.05;
@@ -309,7 +309,7 @@
   outline: 3px solid #f5d69c;
   outline-offset: 3px;
 }
-@media (max-width: 520px) {
+@container app (max-width: 520px) {
   .settings-screen {
     padding-right: 17px;
     padding-left: 17px;

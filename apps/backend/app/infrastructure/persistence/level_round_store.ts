@@ -114,9 +114,19 @@ export async function findActiveLevelRoundById(
     .first()) as StoredLevelRound | null
 }
 
-export async function markLevelRoundCompleted(roundId: number, trx: TransactionClientContract) {
+export async function markLevelRoundCompleted(
+  roundId: number,
+  results: import('../../domain/units/level_repository.js').LevelResult[],
+  trx: TransactionClientContract
+) {
   await trx
     .from('unit_round_sessions')
     .where('id', roundId)
-    .update({ state: 'completed', completed_at: DateTime.now().toSQL() })
+    .update({
+      state: 'completed',
+      completed_at: DateTime.utc().toSQL(),
+      question_results: JSON.stringify(
+        results.map(({ questionId, word, correct }) => ({ questionId, word, correct }))
+      ),
+    })
 }

@@ -3,6 +3,7 @@ export type User = {
   fullName: string | null
   email: string
   initials: string
+  isAdmin?: boolean
 }
 
 export type LoginCredentials = {

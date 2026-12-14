@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class UnitRoundSessionSchema extends BaseModel {
-  static $columns = ['completedAt', 'createdAt', 'currentRound', 'id', 'level', 'scheduledWords', 'seed', 'state', 'unitId', 'userId'] as const
+  static $columns = ['completedAt', 'createdAt', 'currentRound', 'id', 'level', 'questionResults', 'scheduledWords', 'seed', 'state', 'unitId', 'userId'] as const
   $columns = UnitRoundSessionSchema.$columns
   @column.dateTime()
   declare completedAt: DateTime | null
@@ -45,6 +45,8 @@ export class UnitRoundSessionSchema extends BaseModel {
   declare id: number
   @column()
   declare level: number
+  @column()
+  declare questionResults: string | null
   @column()
   declare scheduledWords: string
   @column()
@@ -125,7 +127,7 @@ export class UserUnitWordSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'fullName', 'id', 'isAdmin', 'lastLoginAt', 'maxLevel', 'password', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -135,6 +137,12 @@ export class UserSchema extends BaseModel {
   declare fullName: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare isAdmin: boolean
+  @column.dateTime()
+  declare lastLoginAt: DateTime | null
+  @column()
+  declare maxLevel: number | null
   @column({ serializeAs: null })
   declare password: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

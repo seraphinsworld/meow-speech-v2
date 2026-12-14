@@ -8,6 +8,7 @@ export const controllers = {
   Levels: () => import('#controllers/levels_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Profile: () => import('#controllers/profile_controller'),
+  Students: () => import('#controllers/students_controller'),
   Units: () => import('#controllers/units_controller'),
   UserSettings: () => import('#controllers/user_settings_controller'),
 }

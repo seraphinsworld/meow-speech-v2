@@ -17,6 +17,7 @@ export function useAuth() {
   })
 
   const onAuthenticated = (user: User) => {
+    queryClient.removeQueries({ queryKey: ['admin-students'] })
     queryClient.setQueryData(profileKey, user)
   }
 
@@ -33,6 +34,8 @@ export function useAuth() {
   const logout = useMutation({
     mutationFn: authRepository.logout,
     onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['admin-students'] })
+      queryClient.removeQueries({ queryKey: ['units'] })
       queryClient.setQueryData(profileKey, null)
     },
   })

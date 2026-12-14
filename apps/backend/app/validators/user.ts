@@ -20,6 +20,13 @@ export const signupValidator = vine.create({
  * Validator to use before validating user credentials
  * during login
  */
+export const createStudentValidator = vine.create({
+  fullName: vine.string().trim().minLength(1).maxLength(120),
+  email: email().unique({ table: 'users', column: 'email' }),
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})
+
 export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),

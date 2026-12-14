@@ -5,8 +5,8 @@ import { useUserSettings } from '../../application/use_user_settings.ts'
 import { defaultUserSettings } from '../../domain/models/user_settings.ts'
 import { SettingsScreen as ApprovedSettings } from '../approved'
 
-type Props = { onLogout: () => void; isLoggingOut: boolean }
-export function SettingsScreen({ onLogout, isLoggingOut }: Props) {
+type Props = { isAdmin?: boolean; onLogout: () => void; isLoggingOut: boolean }
+export function SettingsScreen({ isAdmin, onLogout, isLoggingOut }: Props) {
   const { settings, isLoading, error, isSaving, saveError, save } = useUserSettings()
   const [draft, setDraft] = useState(defaultUserSettings)
   const [saved, setSaved] = useState(false)
@@ -55,6 +55,7 @@ export function SettingsScreen({ onLogout, isLoggingOut }: Props) {
         </p>
       )}
       <nav className="app-account-links" aria-label="Compte">
+        {isAdmin && <Link to="/admin">Administration</Link>}
         <Link to="/vocabulary">Vocabulaire</Link>
         <button onClick={onLogout} disabled={isLoggingOut}>
           Déconnexion

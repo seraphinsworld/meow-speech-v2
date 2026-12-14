@@ -63,7 +63,7 @@
   text-align: center;
 }
 .summary-panel {
-  padding: clamp(24px, 5vw, 40px);
+  padding: clamp(24px, 5cqw, 40px);
   border: 1px solid #e3cda43b;
   border-radius: 28px;
   background: linear-gradient(145deg, #34354cdd, #282b3de8);

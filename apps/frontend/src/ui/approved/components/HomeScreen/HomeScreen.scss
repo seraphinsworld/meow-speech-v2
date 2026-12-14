@@ -76,6 +76,6 @@
   background-size: 100% 720px;
   background-repeat: repeat-y;
 }
-@media (max-width: 390px) { .home-header { padding-inline: 17px; } }
+@container app (max-width: 390px) { .home-header { padding-inline: 17px; } }
 @media (max-height: 690px) { .home-header { padding-bottom: 8px; } }
 @media (prefers-reduced-motion: reduce) { .home-settings { transition: none; } }

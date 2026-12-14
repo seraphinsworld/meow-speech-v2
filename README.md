@@ -78,3 +78,18 @@ npm run typecheck
 npm run build -w frontend
 npm run build -w backend
 ```
+
+### Administration des élèves
+
+Après la migration, donnez l’accès à **un compte existant** en exécutant
+`node ace admin:grant 'adresse-exacte@example.com'` depuis `apps/backend` (ou depuis le build
+du backend déployé), avec la configuration de la base voulue. Cette commande ne crée pas de compte
+et ne change pas son mot de passe. Le lien **Administration** est ensuite visible dans **Paramètres**.
+
+Le plafond correspond au numéro affiché sur la carte, pas au numéro d’une série
+d’entraînement à l’intérieur d’un niveau. **Sans limite** conserve les règles de
+progression habituelles et s’applique par défaut. Abaisser le plafond ne supprime
+pas les acquis. Les sessions existantes restent visibles si elles ont été conservées par les migrations
+précédentes ; leurs résultats détaillés et les dernières connexions ne peuvent pas être reconstruits.
+La suppression d’un compte élève efface aussi les jetons, les réglages, les sessions et la progression.
+L’inscription publique existante reste inchangée.
