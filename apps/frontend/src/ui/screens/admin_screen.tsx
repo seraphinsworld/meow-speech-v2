@@ -37,12 +37,18 @@ type History = {
   }[]
 }
 
+const parisDateTime = new Intl.DateTimeFormat('fr-FR', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Europe/Paris',
+})
+
 function date(value: string | null) {
   if (!value) return 'Non enregistrée'
-  const parsed = new Date(value.replace(' ', 'T').replace(/ ([+-]\d\d:\d\d)$/, '$1'))
-  return Number.isNaN(parsed.getTime())
-    ? value
-    : parsed.toLocaleString('fr-BE', { dateStyle: 'medium', timeStyle: 'short' })
+  const normalized = value.trim().replace(' ', 'T').replace(/\s+(Z|[+-]\d{2}:?\d{2})$/i, '$1')
+  // Database timestamps without an explicit offset are stored in UTC.
+  const parsed = new Date(/[Tt].*(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : normalized + 'Z')
+  return Number.isNaN(parsed.getTime()) ? value : parisDateTime.format(parsed)
 }
 
 const studentName = (student: Student) => student.fullName || student.email
