@@ -138,6 +138,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['destroy']>>>
     }
   }
+  'students.activity': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/admin/students/:id/activity'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/students_controller').default['activity']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/students_controller').default['activity']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/students_controller').default['activity']>>>
+    }
+  }
   'students.show': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/admin/students/:id'

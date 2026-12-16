@@ -68,6 +68,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"students"],[1,"id"]],
     types: placeholder as Registry['students.destroy']['types'],
   },
+  'students.activity': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/admin/students/:id/activity',
+    tokens: [[0,"api"],[0,"v1"],[0,"admin"],[0,"students"],[1,"id"],[0,"activity"]],
+    types: placeholder as Registry['students.activity']['types'],
+  },
   'students.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/admin/students/:id',

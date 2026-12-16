@@ -27,6 +27,7 @@ export interface ApiDefinition {
     index: typeof routes['students.index']
     store: typeof routes['students.store']
     destroy: typeof routes['students.destroy']
+    activity: typeof routes['students.activity']
     show: typeof routes['students.show']
     update: typeof routes['students.update']
   }

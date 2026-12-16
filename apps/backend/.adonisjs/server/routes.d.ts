@@ -14,6 +14,7 @@ export type ScannedRoutes = {
     'students.index': { paramsTuple?: []; params?: {} }
     'students.store': { paramsTuple?: []; params?: {} }
     'students.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'students.activity': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'students.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'students.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'units.index': { paramsTuple?: []; params?: {} }
@@ -26,6 +27,7 @@ export type ScannedRoutes = {
     'profile.profile.activity': { paramsTuple?: []; params?: {} }
     'profile.user_settings.show': { paramsTuple?: []; params?: {} }
     'students.index': { paramsTuple?: []; params?: {} }
+    'students.activity': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'students.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'units.index': { paramsTuple?: []; params?: {} }
     'units.vocabulary': { paramsTuple?: []; params?: {} }
@@ -36,6 +38,7 @@ export type ScannedRoutes = {
     'profile.profile.activity': { paramsTuple?: []; params?: {} }
     'profile.user_settings.show': { paramsTuple?: []; params?: {} }
     'students.index': { paramsTuple?: []; params?: {} }
+    'students.activity': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'students.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'units.index': { paramsTuple?: []; params?: {} }
     'units.vocabulary': { paramsTuple?: []; params?: {} }
