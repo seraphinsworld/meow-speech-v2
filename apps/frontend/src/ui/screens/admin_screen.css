@@ -361,7 +361,7 @@
 .admin-vocabulary-scroll {
   min-width: 0;
   overflow-x: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
 }
 .admin-vocabulary-scroll:focus-visible {
   outline: 2px solid var(--admin-focus);
@@ -412,15 +412,8 @@
   align-items: baseline;
   gap: 4px 8px;
 }
-.admin-word-review time {
-  padding: 2px 6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-}
 .admin-word-review time[data-ready='true'] {
-  border-color: #90d4af;
-  color: #daf6e6;
-  background: #314d43;
+  color: #90d4af;
 }
 .admin-danger {
   border-top: 1px solid var(--admin-border);

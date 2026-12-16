@@ -33,6 +33,12 @@ export function isReadyToAdvance(word: VocabularyWord, now: number) {
   )
 }
 
+export function compareVocabularyWords(left: VocabularyWord, right: VocabularyWord, now: number) {
+  const readyFirst = Number(isReadyToAdvance(right, now)) - Number(isReadyToAdvance(left, now))
+  const dueOrder = (left.nextDueAt ?? Infinity) - (right.nextDueAt ?? Infinity)
+  return readyFirst || dueOrder || left.word.localeCompare(right.word)
+}
+
 const searchKey = (value: string) =>
   value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim()
 
@@ -78,7 +84,9 @@ export function VocabularyBoard({
         <div className="admin-word-columns">
           {columns.map(({ id, title, hint }) => {
             const entries = words.filter((word) => vocabularyColumn(word) === id)
-            const filtered = entries.filter(({ word }) => searchKey(word).includes(query))
+            const filtered = entries
+              .filter(({ word }) => searchKey(word).includes(query))
+              .sort((left, right) => compareVocabularyWords(left, right, now))
             return (
               <section key={id} className="admin-word-group" data-stage={id}>
                 <h3>

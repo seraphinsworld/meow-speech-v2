@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { isReadyToAdvance, vocabularyColumn, type VocabularyWord } from './vocabulary_board'
+import {
+  compareVocabularyWords,
+  isReadyToAdvance,
+  vocabularyColumn,
+  type VocabularyWord,
+} from './vocabulary_board'
 
 const now = 1_000
 const word: VocabularyWord = {
@@ -56,4 +61,18 @@ it('renders inline dates in Paris time with the original instant and readiness',
   expect(html).toContain('13:00')
   expect(html).toContain('dateTime="2099-07-15T12:00:00.000Z" data-ready="false"')
   expect(html).toContain('14:00')
+})
+
+it('sorts ready words first, then by due date, with undated words last', () => {
+  const reviewed = { ...word, lastReviewedAt: 50 }
+  const entries = [
+    { ...word, id: 1, nextDueAt: 20 },
+    { ...reviewed, id: 2, nextDueAt: now + 50 },
+    { ...reviewed, id: 3, nextDueAt: now },
+    { ...reviewed, id: 4, nextDueAt: 100 },
+    { ...reviewed, id: 5, nextDueAt: null },
+  ]
+  expect(entries.sort((a, b) => compareVocabularyWords(a, b, now)).map(({ id }) => id)).toEqual([
+    4, 3, 1, 2, 5,
+  ])
 })
