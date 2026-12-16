@@ -1,5 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import User from '#models/user'
+import { getPracticeActivity } from '../domain/units/practice_activity_repository.js'
 import { createStudentValidator } from '#validators/user'
 import db from '@adonisjs/lucid/services/db'
 import { unitDefinitions } from '../domain/units/unit_definitions.js'
@@ -66,6 +67,16 @@ export default class StudentsController {
         })),
       },
     })
+  }
+
+  async activity({ params, response }: HttpContext) {
+    const student = await db
+      .from('users')
+      .select('id')
+      .where({ id: Number(params.id), is_admin: false })
+      .first()
+    if (!student) return response.notFound()
+    return response.ok({ data: await getPracticeActivity(student.id) })
   }
 
   async show({ params, request, response }: HttpContext) {

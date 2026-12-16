@@ -47,6 +47,7 @@ router
         router.get('students', [StudentsController, 'index'])
         router.post('students', [StudentsController, 'store'])
         router.delete('students/:id', [StudentsController, 'destroy'])
+        router.get('students/:id/activity', [StudentsController, 'activity'])
         router.get('students/:id', [StudentsController, 'show'])
         router.put('students/:id/max-level', [StudentsController, 'update'])
       })

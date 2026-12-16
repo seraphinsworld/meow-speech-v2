@@ -5,10 +5,15 @@ import { apiRequest } from '../../infrastructure/http/api_client'
 import './practice_calendar.css'
 
 type Activity = { today: string; streak: number; days: Record<string, number> }
-function useActivity(userId: number) {
+function useActivity(userId: number, isStudent: boolean, open: boolean) {
   return useQuery({
-    queryKey: ['practice-activity', userId],
-    queryFn: async () => (await apiRequest<{ data: Activity }>('/account/activity')).data,
+    queryKey: ['practice-activity', isStudent ? 'admin' : 'account', userId],
+    queryFn: async ({ signal }) =>
+      (await apiRequest<{ data: Activity }>(
+        isStudent ? `/admin/students/${userId}/activity` : '/account/activity',
+        { signal }
+      )).data,
+    enabled: !isStudent || open,
     refetchInterval: 60_000,
   })
 }
@@ -42,9 +47,13 @@ function isOutsideDialog(event: MouseEvent<HTMLDialogElement>) {
   return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
 }
 
-export function PracticeCalendar({ userId, variant = 'settings' }: { userId: number; variant?: 'badge' | 'settings' }) {
-  const { data, isError } = useActivity(userId)
+export function PracticeCalendar({ userId, variant = 'settings', studentName }: {
+  userId: number
+  variant?: 'badge' | 'settings'
+  studentName?: string
+}) {
   const [open, setOpen] = useState(false)
+  const { data, isError } = useActivity(userId, studentName !== undefined, open)
   const titleId = useId()
   const backdropPressed = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -69,7 +78,7 @@ export function PracticeCalendar({ userId, variant = 'settings' }: { userId: num
       type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}
       aria-label={variant === 'badge' ? (data
         ? `${data.streak} jour(s) d’entraînement consécutif(s) : ouvrir le calendrier` : 'Ouvrir le calendrier') : undefined}>
-      <Bonsai />{variant === 'badge' ? data?.streak ?? '–' : 'Mon calendrier d’entraînement'}
+      <Bonsai />{variant === 'badge' ? data?.streak ?? '–' : studentName !== undefined ? 'Calendrier d’activité' : 'Mon calendrier d’entraînement'}
     </button>
     <dialog className="practice-dialog" ref={dialog} onClose={() => setOpen(false)} aria-labelledby={titleId}
       onPointerDown={(event) => {
@@ -80,7 +89,7 @@ export function PracticeCalendar({ userId, variant = 'settings' }: { userId: num
         backdropPressed.current = false
       }}>
       <header className="practice-toolbar">
-        <h2 id={titleId}><Bonsai /> Mes entraînements</h2>
+        <h2 id={titleId}><Bonsai /> {studentName !== undefined ? `Activité · ${studentName}` : 'Mes entraînements'}</h2>
         <button type="button" onClick={() => setOpen(false)} aria-label="Fermer">×</button>
       </header>
       {data && today ? <>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { apiRequest } from '../../infrastructure/http/api_client'
+import { PracticeCalendar } from '../components/practice_calendar'
 import './admin_screen.css'
 
 type Student = {
@@ -178,6 +179,7 @@ function StudentDetails({
   })
   return (
     <>
+      <PracticeCalendar userId={student.id} studentName={student.fullName || student.email} />
       <form
         onSubmit={(event) => {
           event.preventDefault()

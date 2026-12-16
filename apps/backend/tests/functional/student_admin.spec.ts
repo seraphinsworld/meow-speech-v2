@@ -36,9 +36,11 @@ test('administrators manage students, enforce the course ceiling and review reco
         .header('Authorization', 'Bearer ' + learnerToken)
 
     ;(await client.get('/api/v1/admin/students')).assertStatus(401)
+    ;(await client.get('/api/v1/admin/students' + path + '/activity')).assertStatus(401)
     for (const [method, suffix] of [
       ['get', ''],
       ['get', path],
+      ['get', path + '/activity'],
       ['post', ''],
       ['delete', path],
       ['put', path + '/max-level'],
@@ -106,6 +108,14 @@ test('administrators manage students, enforce the course ceiling and review reco
     ;(await learner('post', 'units/2/levels/1/complete').json(completion)).assertStatus(404)
     ;(await admin('put', path + '/max-level').json({ maxLevel: null })).assertStatus(204)
     ;(await learner('post', 'units/2/levels/1/complete').json(completion)).assertStatus(200)
+
+    const activity = await admin('get', path + '/activity')
+    activity.assertStatus(200)
+    const personalActivity = await learner('get', 'account/activity')
+    personalActivity.assertStatus(200)
+    assert.deepEqual(activity.body().data, personalActivity.body().data)
+    assert.equal(activity.body().data.days[activity.body().data.today], 4)
+    ;(await admin('get', '/' + adminUser.id + '/activity')).assertStatus(404)
 
     const knownWord = await db
       .from('user_unit_words')
