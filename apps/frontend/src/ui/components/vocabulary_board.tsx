@@ -14,19 +14,23 @@ const columns = [
   { id: 'start', title: 'En apprentissage', hint: 'Première révision ou délai de 5 min' },
   { id: 'hour', title: 'Consolidation', hint: 'Délai de 1 h' },
   { id: 'day', title: 'Dernier palier', hint: 'Délai de 24 h' },
-  { id: 'ready', title: 'À réviser', hint: 'Échéance atteinte' },
   { id: 'known', title: 'Connus', hint: 'Dernière révision réussie' },
 ] as const
 
-export function vocabularyColumn(
-  word: VocabularyWord,
-  now: number
-): (typeof columns)[number]['id'] {
+export function vocabularyColumn(word: VocabularyWord): (typeof columns)[number]['id'] {
   if (word.state === 'known') return 'known'
-  if (word.lastReviewedAt != null && word.nextDueAt != null && word.nextDueAt <= now) return 'ready'
   if (word.step >= 2) return 'day'
   if (word.step === 1) return 'hour'
   return 'start'
+}
+
+export function isReadyToAdvance(word: VocabularyWord, now: number) {
+  return (
+    word.state === 'learning' &&
+    word.lastReviewedAt != null &&
+    word.nextDueAt != null &&
+    word.nextDueAt <= now
+  )
 }
 
 const searchKey = (value: string) =>
@@ -116,7 +120,7 @@ export function VocabularyBoard({
           >
             <div className="admin-word-columns">
               {columns.map(({ id, title, hint }) => {
-                const entries = words.filter((word) => vocabularyColumn(word, now) === id)
+                const entries = words.filter((word) => vocabularyColumn(word) === id)
                 const filtered = entries.filter(({ word }) => searchKey(word).includes(query))
                 return (
                   <section key={id} className="admin-word-group" data-stage={id}>
@@ -134,15 +138,24 @@ export function VocabularyBoard({
                           <li key={word.id}>
                             <strong>{word.word}</strong>
                             <span>{word.unit}</span>
-                            {id === 'ready' ? (
-                              <small>
-                                {word.step >= 2 ? 'Dernière révision' : 'Révision intermédiaire'}
+                            {word.state === 'learning' && (
+                              <small
+                                className="admin-word-review"
+                                data-ready={isReadyToAdvance(word, now)}
+                              >
+                                {isReadyToAdvance(word, now) && <strong>Prêt à avancer</strong>}
+                                {word.nextDueAt != null ? (
+                                  <time dateTime={new Date(word.nextDueAt).toISOString()}>
+                                    {word.lastReviewedAt == null
+                                      ? 'Première révision · '
+                                      : 'Échéance · '}
+                                    {parisTime.format(word.nextDueAt)}
+                                  </time>
+                                ) : (
+                                  <span>Échéance non renseignée</span>
+                                )}
                               </small>
-                            ) : word.state === 'learning' &&
-                              word.lastReviewedAt != null &&
-                              word.nextDueAt != null ? (
-                              <small>À partir du {parisTime.format(word.nextDueAt)}</small>
-                            ) : null}
+                            )}
                           </li>
                         ))}
                       </ul>

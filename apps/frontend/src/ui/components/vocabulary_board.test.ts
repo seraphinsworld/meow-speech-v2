@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { vocabularyColumn, type VocabularyWord } from './vocabulary_board'
+import { isReadyToAdvance, vocabularyColumn, type VocabularyWord } from './vocabulary_board'
 
 const now = 1_000
 const word: VocabularyWord = {
@@ -13,16 +13,26 @@ const word: VocabularyWord = {
 }
 
 describe('vocabulary Kanban', () => {
-  it('distinguishes an introduced word from an actual due review', () => {
-    expect(vocabularyColumn(word, now)).toBe('start')
-    expect(vocabularyColumn({ ...word, lastReviewedAt: 50 }, now)).toBe('ready')
+  it('distinguishes a first review from a review that can advance a word', () => {
+    expect(vocabularyColumn(word)).toBe('start')
+    expect(isReadyToAdvance(word, now)).toBe(false)
+    expect(isReadyToAdvance({ ...word, lastReviewedAt: 50 }, now)).toBe(true)
   })
 
-  it('moves a word into the review queue at its exact deadline', () => {
+  it('highlights a word at its deadline without changing its learning column', () => {
     const waiting = { ...word, lastReviewedAt: 100, nextDueAt: now }
-    expect(vocabularyColumn({ ...waiting, step: 1 }, now - 1)).toBe('hour')
-    expect(vocabularyColumn({ ...waiting, step: 2 }, now - 1)).toBe('day')
-    expect(vocabularyColumn({ ...waiting, step: 2 }, now)).toBe('ready')
-    expect(vocabularyColumn({ ...waiting, state: 'known' }, now)).toBe('known')
+    for (const [step, column] of [
+      [0, 'start'],
+      [1, 'hour'],
+      [2, 'day'],
+    ] as const) {
+      const current = { ...waiting, step }
+      expect(isReadyToAdvance(current, now - 1)).toBe(false)
+      expect(isReadyToAdvance(current, now)).toBe(true)
+      expect(vocabularyColumn(current)).toBe(column)
+    }
+    const known = { ...waiting, state: 'known' } as const
+    expect(vocabularyColumn(known)).toBe('known')
+    expect(isReadyToAdvance(known, now)).toBe(false)
   })
 })

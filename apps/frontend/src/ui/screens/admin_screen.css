@@ -394,7 +394,7 @@
 }
 .admin-word-columns {
   display: grid;
-  grid-template-columns: repeat(5, minmax(12rem, 1fr));
+  grid-template-columns: repeat(4, minmax(12rem, 1fr));
   gap: 12px;
   min-height: 100%;
 }
@@ -409,7 +409,6 @@
 }
 .admin-word-group[data-stage='hour'] { --column-accent: #83b1e6; }
 .admin-word-group[data-stage='day'] { --column-accent: #bd9fdd; }
-.admin-word-group[data-stage='ready'] { --column-accent: var(--admin-accent); }
 .admin-word-group[data-stage='known'] { --column-accent: #90d4af; }
 .admin-word-hint,
 .admin-word-empty,
@@ -432,6 +431,21 @@
 }
 .admin-word-group small {
   grid-column: 1 / -1;
+}
+.admin-word-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.admin-word-group .admin-word-review[data-ready='true'] {
+  color: #daf6e6;
+}
+.admin-word-review strong {
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #daf6e6;
+  background: #314d43;
 }
 .admin-danger {
   border-top: 1px solid var(--admin-border);
