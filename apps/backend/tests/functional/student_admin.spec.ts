@@ -107,13 +107,58 @@ test('administrators manage students, enforce the course ceiling and review reco
     ;(await admin('put', path + '/max-level').json({ maxLevel: null })).assertStatus(204)
     ;(await learner('post', 'units/2/levels/1/complete').json(completion)).assertStatus(200)
 
+    const knownWord = await db
+      .from('user_unit_words')
+      .where({ user_id: id, state: 'learning', unit_id: 1 })
+      .firstOrFail()
+    await db.from('user_unit_words').where('id', knownWord.id).update({ state: 'known' })
+
     const history = await admin('get', path)
     history.assertStatus(200)
-    assert.lengthOf(history.body().data.sessions, 5)
-    assert.equal(history.body().data.sessions[0].outcome, 'completed')
-    assert.equal(history.body().data.sessions[4].outcome, 'failed')
-    assert.deepEqual(history.body().data.sessions[4].mistakes, mistakes.map(({ word }) => word))
-    assert.lengthOf(history.body().data.sessions[1].mistakes, 1)
+    const { sessions, vocabulary } = history.body().data
+    assert.includeDeepMembers(vocabulary, [
+      { id: knownWord.id, word: knownWord.word, state: 'known', unit: 'Niveau 1' },
+    ])
+    assert.isTrue(vocabulary.some((word: { state: string }) => word.state === 'learning'))
+    assert.isFalse(vocabulary.some((word: { state: string }) => word.state === 'unseen'))
+    assert.lengthOf(sessions, 5)
+    assert.equal(sessions[0].outcome, 'completed')
+    assert.deepEqual(
+      sessions[0].answers,
+      active.questions.map((q) => ({
+        questionId: q.id,
+        word: q.vocabularyWord,
+        correct: true,
+        type: q.type,
+      }))
+    )
+    assert.equal(sessions[4].outcome, 'failed')
+    assert.deepEqual(
+      sessions[4].mistakes,
+      mistakes.map(({ word }) => word)
+    )
+    assert.deepEqual(
+      sessions[4].answers,
+      mistakes.map((result, index) => ({ ...result, type: failed.questions[index].type }))
+    )
+    assert.lengthOf(sessions[1].mistakes, 1)
+
+    await db
+      .from('unit_round_sessions')
+      .where('id', sessions[0].id)
+      .update({
+        question_results: JSON.stringify([{ questionId: 'legacy-id', word: 'cat', correct: true }]),
+      })
+    await db
+      .from('unit_round_sessions')
+      .where('id', sessions[1].id)
+      .update({ question_results: null })
+    const legacy = await admin('get', path)
+    legacy.assertStatus(200)
+    assert.deepEqual(legacy.body().data.sessions[0].answers, [
+      { questionId: 'legacy-id', word: 'cat', correct: true, type: null },
+    ])
+    assert.isNull(legacy.body().data.sessions[1].answers)
     ;(await admin('delete', path).json({ confirmation: 'non' })).assertStatus(422)
     ;(await admin('delete', '/' + adminUser.id).json({ confirmation: 'SUPPRIMER' })).assertStatus(
       404

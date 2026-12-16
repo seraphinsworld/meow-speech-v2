@@ -9,6 +9,7 @@
   color: #e3cda4;
 }
 .admin-screen article,
+.admin-training,
 .admin-screen details {
   margin-block: 12px;
   padding: 14px;
@@ -45,4 +46,13 @@
   border-radius: 8px;
   background: #e3cda4;
   color: #241a2d;
+}
+
+.admin-training h5 {
+  margin: 0;
+  font-size: 1rem;
+}
+.admin-training-answers:not([open]) .admin-training-close,
+.admin-training-answers[open] .admin-training-open {
+  display: none;
 }

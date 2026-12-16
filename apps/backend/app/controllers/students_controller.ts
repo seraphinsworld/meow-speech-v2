@@ -4,6 +4,21 @@ import { createStudentValidator } from '#validators/user'
 import db from '@adonisjs/lucid/services/db'
 import { unitDefinitions } from '../domain/units/unit_definitions.js'
 import type { LevelResult } from '../domain/units/level_repository.js'
+import type { LevelQuestion } from '../domain/units/level_question_builder.js'
+
+function questionType(questionId: string): LevelQuestion['type'] | null {
+  // Historical results store generated IDs, whose prefix identifies the exercise.
+  switch (/^(write|missing|mistake)-\d+-.+$/u.exec(questionId)?.[1]) {
+    case 'write':
+      return 'write_whole'
+    case 'missing':
+      return 'missing_phoneme'
+    case 'mistake':
+      return 'find_mistake'
+    default:
+      return null
+  }
+}
 
 export default class StudentsController {
   async store({ request, response }: HttpContext) {
@@ -61,16 +76,34 @@ export default class StudentsController {
     if (!student) return response.notFound()
     const before = Number(request.input('before', Number.MAX_SAFE_INTEGER))
     if (!Number.isSafeInteger(before) || before < 1) return response.badRequest()
-    const rounds = await db
-      .from('unit_round_sessions')
-      .select('id', 'unit_id', 'level', 'completed_at', 'question_results', 'state')
-      .where('user_id', student.id)
-      .whereIn('state', ['completed', 'failed'])
-      .where('id', '<', before)
-      .orderBy('id', 'desc')
-      .limit(31)
+    const [rounds, words] = await Promise.all([
+      db
+        .from('unit_round_sessions')
+        .select('id', 'unit_id', 'level', 'completed_at', 'question_results', 'state')
+        .where('user_id', student.id)
+        .whereIn('state', ['completed', 'failed'])
+        .where('id', '<', before)
+        .orderBy('id', 'desc')
+        .limit(31),
+      db
+        .from('user_unit_words')
+        .select('id', 'unit_id', 'word', 'state')
+        .where('user_id', student.id)
+        .whereIn('state', ['known', 'learning'])
+        .orderBy('word')
+        .orderBy('unit_id'),
+    ])
     return response.ok({
       data: {
+        vocabulary: words.map((row) => {
+          const unit = unitDefinitions.find(({ id }) => id === row.unit_id)
+          return {
+            id: row.id,
+            word: row.word,
+            state: row.state,
+            unit: unit ? `Niveau ${unit.position}` : `Ancienne unité ${row.unit_id}`,
+          }
+        }),
         next: rounds.length > 30 ? rounds[29].id : null,
         sessions: rounds.slice(0, 30).map((round) => {
           const unit = unitDefinitions.find(({ id }) => id === round.unit_id)
@@ -85,6 +118,13 @@ export default class StudentsController {
               : `Ancienne unité ${round.unit_id}`,
             step: round.level,
             completedAt: round.completed_at,
+            answers:
+              results?.map(({ questionId, word, correct }) => ({
+                questionId,
+                word,
+                correct,
+                type: questionType(questionId),
+              })) ?? null,
             total: results?.length ?? null,
             mistakes: results?.filter(({ correct }) => !correct).map(({ word }) => word) ?? null,
           }

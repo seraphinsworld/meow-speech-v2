@@ -13,16 +13,26 @@ type Student = {
   sessions: number
 }
 type Dashboard = { levels: { position: number; title: string }[]; students: Student[] }
+type QuestionType = 'write_whole' | 'missing_phoneme' | 'find_mistake'
+const questionLabels: Record<QuestionType, string> = {
+  write_whole: 'Transcription complète',
+  missing_phoneme: 'Phonème manquant',
+  find_mistake: 'Repérage d’erreur',
+}
+type VocabularyWord = { id: number; word: string; state: 'known' | 'learning'; unit: string }
 type History = {
+  vocabulary: VocabularyWord[]
   next: number | null
   sessions: {
     id: number
     title: string
     step: number
-    completedAt: string
+    completedAt: string | null
     outcome: 'completed' | 'failed'
     total: number | null
     mistakes: string[] | null
+    answers:
+      { questionId: string; word: string; correct: boolean; type: QuestionType | null }[] | null
   }[]
 }
 
@@ -195,25 +205,13 @@ function StudentDetails({
         {save.isError && <p role="alert">{save.error.message}</p>}
         {save.isSuccess && <p role="status">Plafond enregistré.</p>}
       </form>
-      <h4>Historique des entraînements</h4>
       {history.isPending && <p role="status">Chargement…</p>}
       {history.isError && <p role="alert">{history.error.message}</p>}
+      {history.data && <StudentVocabulary words={history.data.data.vocabulary} />}
+      <h4>Historique des entraînements</h4>
       {history.data?.data.sessions.length === 0 && <p>Aucun entraînement terminé.</p>}
       {history.data?.data.sessions.map((session) => (
-        <details key={session.id}>
-          <summary>
-            {session.title} · série {session.step} · {session.outcome === 'failed' ? 'Échec' : 'Réussite'}
-          </summary>
-          <p>{date(session.completedAt)}</p>
-          <p>
-            {session.mistakes === null || session.total === null
-              ? 'Résultat détaillé non enregistré.'
-              : `${session.total - session.mistakes.length}/${session.total} bonnes réponses`}
-          </p>
-          {session.mistakes && session.mistakes.length > 0 && (
-            <p>Mots avec erreur : {session.mistakes.join(', ')}</p>
-          )}
-        </details>
+        <TrainingDetails key={session.id} session={session} />
       ))}
       {before && <button onClick={() => setBefore(null)}>Sessions récentes</button>}
       {history.data?.data.next && (
@@ -237,5 +235,67 @@ function StudentDetails({
         </form>
       </details>
     </>
+  )
+}
+
+function StudentVocabulary({ words }: { words: VocabularyWord[] }) {
+  return (
+    <section>
+      <h4>Vocabulaire de l’élève</h4>
+      {(['known', 'learning'] as const).map((state) => {
+        const entries = words.filter((word) => word.state === state)
+        return (
+          <details key={state}>
+            <summary>
+              {state === 'known' ? 'Mots connus' : 'Mots en apprentissage'} ({entries.length})
+            </summary>
+            {entries.length === 0 ? (
+              <p>Aucun mot pour le moment.</p>
+            ) : (
+              <ul>
+                {entries.map(({ id, word, unit }) => (
+                  <li key={id}>
+                    <strong>{word}</strong> · {unit}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        )
+      })}
+    </section>
+  )
+}
+
+function TrainingDetails({ session }: { session: History['sessions'][number] }) {
+  return (
+    <section className="admin-training">
+      <h5>
+        {session.title} · série {session.step} ·{' '}
+        {session.outcome === 'failed' ? 'Échec' : 'Réussite'}
+      </h5>
+      <p>{date(session.completedAt)}</p>
+      <p>
+        {session.mistakes === null || session.total === null
+          ? 'Résultat détaillé non enregistré.'
+          : `${session.total - session.mistakes.length}/${session.total} bonnes réponses`}
+      </p>
+      {!!session.answers?.length && (
+        <details className="admin-training-answers">
+          <summary>
+            <span className="admin-training-open">Ouvrir le détail des réponses</span>
+            <span className="admin-training-close">Fermer le détail des réponses</span>
+          </summary>
+          <ol>
+            {session.answers.map(({ questionId, word, correct, type }) => (
+              <li key={questionId}>
+                <strong>{word}</strong> · {correct ? 'Bonne réponse' : 'Erreur'} ·{' '}
+                {type ? questionLabels[type] : 'Type non enregistré'}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </section>
   )
 }
