@@ -20,7 +20,7 @@
   line-height: 1.5;
 }
 .admin-shell {
-  max-width: 1440px;
+  max-width: 1680px;
   margin-inline: auto;
   padding: clamp(16px, 3vw, 44px);
 }
@@ -354,38 +354,13 @@
   gap: 10px;
   margin-top: 16px;
 }
-/* Top-layer dialog is independent of the width of the student record. */
-.admin-vocabulary-dialog {
-  box-sizing: border-box;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--admin-bg);
-  color: var(--admin-text);
-}
-.admin-vocabulary-dialog[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-.admin-vocabulary-header,
-.admin-vocabulary-scroll {
-  padding: clamp(14px, 2vw, 32px);
-}
-.admin-vocabulary-header {
-  border-bottom: 1px solid var(--admin-border);
-}
 .admin-word-search {
-  margin-top: 12px;
+  margin: 12px 0;
   max-width: 24rem;
 }
 .admin-vocabulary-scroll {
-  overflow: auto;
+  min-width: 0;
+  overflow-x: auto;
   overscroll-behavior: contain;
 }
 .admin-vocabulary-scroll:focus-visible {
@@ -394,9 +369,8 @@
 }
 .admin-word-columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(12rem, 1fr));
+  grid-template-columns: repeat(4, minmax(11rem, 1fr));
   gap: 12px;
-  min-height: 100%;
 }
 .admin-word-group {
   --column-accent: #a7aec6;
@@ -438,12 +412,13 @@
   align-items: baseline;
   gap: 4px 8px;
 }
-.admin-word-group .admin-word-review[data-ready='true'] {
-  color: #daf6e6;
-}
-.admin-word-review strong {
+.admin-word-review time {
   padding: 2px 6px;
+  border: 1px solid transparent;
   border-radius: 6px;
+}
+.admin-word-review time[data-ready='true'] {
+  border-color: #90d4af;
   color: #daf6e6;
   background: #314d43;
 }

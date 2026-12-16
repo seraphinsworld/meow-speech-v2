@@ -36,3 +36,24 @@ describe('vocabulary Kanban', () => {
     expect(isReadyToAdvance(known, now)).toBe(false)
   })
 })
+
+it('renders inline dates in Paris time with the original instant and readiness', async () => {
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { VocabularyBoard } = await import('./vocabulary_board')
+  const html = renderToStaticMarkup(
+    createElement(VocabularyBoard, {
+      studentName: 'Élève',
+      words: [
+        { ...word, lastReviewedAt: 0, nextDueAt: Date.parse('2026-01-15T12:00:00Z') },
+        { ...word, id: 2, lastReviewedAt: 0, nextDueAt: Date.parse('2099-07-15T12:00:00Z') },
+      ],
+    })
+  )
+  expect(html).not.toContain('<dialog')
+  expect(html).not.toContain('Ouvrir le Kanban')
+  expect(html).toContain('dateTime="2026-01-15T12:00:00.000Z" data-ready="true"')
+  expect(html).toContain('13:00')
+  expect(html).toContain('dateTime="2099-07-15T12:00:00.000Z" data-ready="false"')
+  expect(html).toContain('14:00')
+})
