@@ -1,6 +1,6 @@
 import type { UnitDefinition } from './unit.js'
 
-const learningCapacity = 42
+const learningCapacity = 64
 const createUnitDefinition = (
   id: number,
   position: number,

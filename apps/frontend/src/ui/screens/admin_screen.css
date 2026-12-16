@@ -103,7 +103,7 @@
   border-bottom: 1px solid var(--admin-border);
 }
 .admin-directory-head h2,
-.admin-word-group h4 {
+.admin-word-group h3 {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -354,24 +354,84 @@
   gap: 10px;
   margin-top: 16px;
 }
+/* Top-layer dialog is independent of the width of the student record. */
+.admin-vocabulary-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+.admin-vocabulary-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.admin-vocabulary-header,
+.admin-vocabulary-scroll {
+  padding: clamp(14px, 2vw, 32px);
+}
+.admin-vocabulary-header {
+  border-bottom: 1px solid var(--admin-border);
+}
 .admin-word-search {
-  margin: 14px 0;
-  max-width: 36rem;
+  margin-top: 12px;
+  max-width: 24rem;
+}
+.admin-vocabulary-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.admin-vocabulary-scroll:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: -2px;
 }
 .admin-word-columns {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(12rem, 1fr));
   gap: 12px;
-  align-items: start;
+  min-height: 100%;
 }
 .admin-word-group {
+  --column-accent: #a7aec6;
+  min-width: 0;
   border: 1px solid var(--admin-border);
+  border-top: 3px solid var(--column-accent);
   border-radius: 12px;
   background: var(--admin-inset);
-  padding: 14px;
+  padding: 12px;
+}
+.admin-word-group[data-stage='hour'] { --column-accent: #83b1e6; }
+.admin-word-group[data-stage='day'] { --column-accent: #bd9fdd; }
+.admin-word-group[data-stage='ready'] { --column-accent: var(--admin-accent); }
+.admin-word-group[data-stage='known'] { --column-accent: #90d4af; }
+.admin-word-hint,
+.admin-word-empty,
+.admin-word-group small {
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+}
+.admin-word-empty { margin-top: 12px; }
+.admin-word-group ul {
+  display: grid;
+  gap: 7px;
 }
 .admin-word-group li {
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: 8px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-panel);
+}
+.admin-word-group small {
+  grid-column: 1 / -1;
 }
 .admin-danger {
   border-top: 1px solid var(--admin-border);
@@ -418,9 +478,6 @@
   }
 }
 @media (max-width: 480px) {
-  .admin-word-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .admin-training-answers li {
     grid-template-columns: minmax(0, 1fr) auto;
   }

@@ -89,6 +89,9 @@ export class LucidLevelRepository implements LevelRepository {
 
       const session = buildLevelSession(round, unit, wordBank)
       const outcome = validateLevelResults(results, session.questions)
+      // A validated answer is a vocabulary review regardless of the round outcome.
+      await this.applyWordResults(userId, unitId, wordBank, results, trx)
+
       if (outcome === 'failed') {
         await markLevelRoundFinished(sessionId, outcome, results, trx)
         return buildCompletionSummary(
@@ -96,7 +99,6 @@ export class LucidLevelRepository implements LevelRepository {
           results
         )
       }
-      await this.applyWordResults(userId, unitId, wordBank, results, trx)
 
       const levelsCompleted = await recordLevelCompletion(userId, unitId, level, trx)
       await markLevelRoundFinished(sessionId, outcome, results, trx)

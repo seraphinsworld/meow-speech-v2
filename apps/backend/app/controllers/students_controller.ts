@@ -98,7 +98,7 @@ export default class StudentsController {
         .limit(31),
       db
         .from('user_unit_words')
-        .select('id', 'unit_id', 'word', 'state')
+        .select('id', 'unit_id', 'word', 'state', 'step', 'next_due_at', 'last_reviewed_at')
         .where('user_id', student.id)
         .whereIn('state', ['known', 'learning'])
         .orderBy('word')
@@ -112,6 +112,9 @@ export default class StudentsController {
             id: row.id,
             word: row.word,
             state: row.state,
+            step: Number(row.step),
+            nextDueAt: row.next_due_at == null ? null : Number(row.next_due_at),
+            lastReviewedAt: row.last_reviewed_at == null ? null : Number(row.last_reviewed_at),
             unit: unit ? `Niveau ${unit.position}` : `Ancienne unité ${row.unit_id}`,
           }
         }),

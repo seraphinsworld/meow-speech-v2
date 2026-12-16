@@ -57,17 +57,35 @@ test('administrators manage students, enforce the course ceiling and review reco
     const first = await learner('get', 'units/1/levels/1')
     first.assertStatus(200)
     const failed: LevelSession = first.body().data
-    const mistakes = failed.questions.slice(0, 3).map((question) => ({
+    const wordProgress = (index: number) =>
+      db.from('user_unit_words').where({
+        user_id: id,
+        unit_id: 1,
+        word: failed.questions[index].vocabularyWord,
+      })
+    await wordProgress(0).update({
+      step: 2,
+      next_due_at: Date.now() - 60_000,
+      last_reviewed_at: Date.now() - 86_460_000,
+    })
+    const answers = failed.questions.slice(0, 4).map((question, index) => ({
       questionId: question.id,
       word: question.vocabularyWord,
-      correct: false,
+      correct: index === 0,
     }))
-    const submit = (results: typeof mistakes) =>
+    const submit = (results: typeof answers) =>
       learner('post', 'units/1/levels/1/complete').json({ sessionId: failed.sessionId, results })
-    ;(await submit(mistakes.slice(0, 2))).assertStatus(422)
-    const failure = await submit(mistakes)
+    ;(await submit(answers.slice(0, 3))).assertStatus(422)
+    assert.equal((await wordProgress(0).firstOrFail()).state, 'learning')
+    const failure = await submit(answers)
     failure.assertStatus(200)
     assert.equal(failure.body().data.levelsCompleted, 0)
+    const graduated = await wordProgress(0).firstOrFail()
+    assert.equal(graduated.state, 'known')
+    assert.isNull(graduated.next_due_at)
+    assert.isNumber((await wordProgress(1).firstOrFail()).last_reviewed_at)
+    assert.isNull((await wordProgress(4).firstOrFail()).last_reviewed_at)
+    ;(await submit(answers)).assertStatus(422)
     ;(await learner('get', 'units/1/levels/2')).assertStatus(404)
     const retry = await learner('get', 'units/1/levels/1')
     retry.assertStatus(200)
@@ -117,17 +135,20 @@ test('administrators manage students, enforce the course ceiling and review reco
     assert.equal(activity.body().data.days[activity.body().data.today], 4)
     ;(await admin('get', '/' + adminUser.id + '/activity')).assertStatus(404)
 
-    const knownWord = await db
-      .from('user_unit_words')
-      .where({ user_id: id, state: 'learning', unit_id: 1 })
-      .firstOrFail()
-    await db.from('user_unit_words').where('id', knownWord.id).update({ state: 'known' })
-
     const history = await admin('get', path)
     history.assertStatus(200)
     const { sessions, vocabulary } = history.body().data
+    const storedKnownWord = await wordProgress(0).firstOrFail()
     assert.includeDeepMembers(vocabulary, [
-      { id: knownWord.id, word: knownWord.word, state: 'known', unit: 'Niveau 1' },
+      {
+        id: graduated.id,
+        word: graduated.word,
+        state: 'known',
+        unit: 'Niveau 1',
+        step: 2,
+        nextDueAt: null,
+        lastReviewedAt: storedKnownWord.last_reviewed_at,
+      },
     ])
     assert.isTrue(vocabulary.some((word: { state: string }) => word.state === 'learning'))
     assert.isFalse(vocabulary.some((word: { state: string }) => word.state === 'unseen'))
@@ -145,11 +166,11 @@ test('administrators manage students, enforce the course ceiling and review reco
     assert.equal(sessions[4].outcome, 'failed')
     assert.deepEqual(
       sessions[4].mistakes,
-      mistakes.map(({ word }) => word)
+      answers.filter(({ correct }) => !correct).map(({ word }) => word)
     )
     assert.deepEqual(
       sessions[4].answers,
-      mistakes.map((result, index) => ({ ...result, type: failed.questions[index].type }))
+      answers.map((result, index) => ({ ...result, type: failed.questions[index].type }))
     )
     assert.lengthOf(sessions[1].mistakes, 1)
 

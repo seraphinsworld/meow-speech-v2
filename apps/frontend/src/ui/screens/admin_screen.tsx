@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { apiRequest } from '../../infrastructure/http/api_client'
+import { VocabularyBoard, type VocabularyWord } from '../components/vocabulary_board'
 import { PracticeCalendar } from '../components/practice_calendar'
 import './admin_screen.css'
 
@@ -20,7 +21,6 @@ const questionLabels: Record<QuestionType, string> = {
   missing_phoneme: 'Phonème manquant',
   find_mistake: 'Repérage d’erreur',
 }
-type VocabularyWord = { id: number; word: string; state: 'known' | 'learning'; unit: string }
 type History = {
   vocabulary: VocabularyWord[]
   next: number | null
@@ -328,7 +328,7 @@ function StudentDetails({
           </p>
         )}
         {section === 'vocabulary' && history.data && (
-          <StudentVocabulary words={history.data.data.vocabulary} />
+          <VocabularyBoard studentName={studentName(student)} words={history.data.data.vocabulary} />
         )}
         {section === 'activity' && history.data && (
           <section>
@@ -418,49 +418,6 @@ function StudentDetails({
         )}
       </div>
     </>
-  )
-}
-
-function StudentVocabulary({ words }: { words: VocabularyWord[] }) {
-  const [search, setSearch] = useState('')
-  const query = searchKey(search)
-  return (
-    <section>
-      <h3>Vocabulaire de l’élève</h3>
-      <label className="admin-word-search">
-        Rechercher un mot
-        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-      </label>
-      <div className="admin-word-columns">
-        {(['known', 'learning'] as const).map((state) => {
-          const entries = words.filter((word) => word.state === state)
-          const filtered = entries.filter(({ word }) => searchKey(word).includes(query))
-          return (
-            <section key={state} className="admin-word-group">
-              <h4>
-                {state === 'known' ? 'Mots connus' : 'En apprentissage'}{' '}
-                <span className="admin-count">
-                  {query ? `${filtered.length}/` : ''}
-                  {entries.length}
-                </span>
-              </h4>
-              {filtered.length === 0 ? (
-                <p>{query ? 'Aucun mot trouvé.' : 'Aucun mot pour le moment.'}</p>
-              ) : (
-                <ul>
-                  {filtered.map(({ id, word, unit }) => (
-                    <li key={id}>
-                      <strong>{word}</strong>
-                      <span>{unit}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )
-        })}
-      </div>
-    </section>
   )
 }
 
