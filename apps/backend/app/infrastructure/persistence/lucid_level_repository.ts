@@ -19,6 +19,7 @@ import { unitDefinitions } from '../../domain/units/unit_definitions.js'
 import { createUserUnitProgression } from '../../domain/units/user_unit_progression.js'
 import { validateLevelResults } from '../../domain/units/level_result_validator.js'
 import {
+  countFinishedUnitRounds,
   createLevelRound,
   findActiveLevelRound,
   findActiveLevelRoundById,
@@ -40,6 +41,10 @@ import {
 } from './unit_progress_store.js'
 
 const QUESTIONS_PER_ROUND = 11
+const INTRO_QUESTIONS_PER_ROUND = 9
+const INTRO_ATTEMPTS_PER_LEVEL = 5
+// The badge displays mastery I at 0–5 successful rounds, inclusive.
+const MASTERY_ONE_MAX_COMPLETIONS = 5
 const MINIMUM_PLAYABLE_WORDS = 8
 
 export class LucidLevelRepository implements LevelRepository {
@@ -130,12 +135,20 @@ export class LucidLevelRepository implements LevelRepository {
   ) {
     await ensureUnitProgress(userId, unit.id, trx)
     const unitProgress = await loadUnitProgress(userId, unit.id, trx)
+    const levelsCompleted = Math.max(
+      Number(unitProgress?.levels_completed ?? 0),
+      Number(unitProgress?.completed_rounds ?? 0)
+    )
+    const isIntroRound =
+      levelsCompleted <= MASTERY_ONE_MAX_COMPLETIONS &&
+      Math.max(levelsCompleted, await countFinishedUnitRounds(userId, unit.id, trx)) <
+        INTRO_ATTEMPTS_PER_LEVEL
     const wordProgress = await ensureWordProgress(userId, unit.id, wordBank, trx)
     const scheduledWords = scheduleWords({
       wordBank,
       progress: wordProgress,
       capacity: unit.learningCapacity,
-      questionCount: QUESTIONS_PER_ROUND,
+      questionCount: isIntroRound ? INTRO_QUESTIONS_PER_ROUND : QUESTIONS_PER_ROUND,
       now: Date.now(),
       activePhonemes: unit.activePhonemes,
     })

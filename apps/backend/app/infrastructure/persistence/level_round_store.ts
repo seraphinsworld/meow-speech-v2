@@ -9,6 +9,21 @@ export type StoredLevelRound = {
   scheduled_words: string
 }
 
+export async function countFinishedUnitRounds(
+  userId: number,
+  unitId: number,
+  trx: TransactionClientContract
+): Promise<number> {
+  const row = await trx
+    .from('unit_round_sessions')
+    .where('user_id', userId)
+    .where('unit_id', unitId)
+    .whereIn('state', ['completed', 'failed'])
+    .count('* as total')
+    .first()
+  return Number(row?.total ?? 0)
+}
+
 export async function findActiveLevelRound(
   userId: number,
   unitId: number,

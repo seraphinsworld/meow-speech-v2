@@ -113,3 +113,31 @@ test('real sessions unlock at three and duplicate submissions never add progress
   const next = await sessions.getLevel(userId, unitId, 15)
   assert.notEqual(next.sessionId, review.sessionId)
 })
+
+test('each badge gets nine questions for its first five finished attempts', async ({ assert }) => {
+  const { LucidLevelRepository } =
+    await import('../../app/infrastructure/persistence/lucid_level_repository.js')
+  const [userId] = await db.table('users').insert({
+    email: 'intro-rounds@example.test',
+    password: 'unused',
+    created_at: new Date().toISOString(),
+  })
+  const sessions = new LucidLevelRepository()
+  const unitId = unitDefinitions[0].id
+  for (const [index, level] of [1, 1, 1, 2, 3].entries()) {
+    const session = await sessions.getLevel(userId, unitId, level)
+    assert.lengthOf(session.questions, 9)
+    assert.equal((await sessions.getLevel(userId, unitId, level)).sessionId, session.sessionId)
+
+    const failed = index < 2
+    const results = (failed ? session.questions.slice(0, 3) : session.questions).map((q) => ({
+      questionId: q.id,
+      word: q.vocabularyWord,
+      correct: !failed,
+    }))
+    await sessions.complete(userId, unitId, level, session.sessionId, results)
+  }
+
+  assert.lengthOf((await sessions.getLevel(userId, unitId, 4)).questions, 11)
+  assert.lengthOf((await sessions.getLevel(userId, unitDefinitions[1].id, 1)).questions, 9)
+})
